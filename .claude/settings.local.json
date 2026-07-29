@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(command -v python3 python py 7z 7za bsdtar tar)",
+      "Bash(unzip -l \"/c/WubarrkCODING/Njord/HexiumDist/Njord-v1.3.2.zip\")",
+      "Bash(rm -rf /tmp/njord_verify_extract2)",
+      "Bash(mkdir -p /tmp/njord_verify_extract2)",
+      "Read(//tmp/**)",
+      "Bash(unzip -q \"/c/WubarrkCODING/Njord/HexiumDist/Njord-v1.3.2.zip\")"
+    ]
+  }
+}
