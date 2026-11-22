@@ -11,7 +11,25 @@ namespace Njord
         // ─────────────────────────────────────────────────────────────
 
         public static long CurrentController { get; private set; } = 0;
-        public static bool ShouldShowHud { get; private set; } = false;
+
+        // The readout's gate. It used to be a flag written only by control events and by a ship's physics tick, so a helm binding
+        // that never got its release left the panel on until some other ship happened to tick. The commonest such binding is the
+        // one on a boat that has been destroyed: vanilla's Player.StopDoodadControl calls ShipControlls.OnUseStop only while the
+        // controller IsValid(), a destroyed one is not, so the release patch never ran, and with no ship left to tick nothing
+        // recomputed the flag (the player dying or logging out left it the same way). Now the HUD asks each frame and the answer
+        // is recomputed at most once a frame: one small dictionary, and ships that have left the scene are pruned on the way.
+        private static bool _showHud;
+        private static int _showHudFrame = -1;
+
+        public static bool ShouldShowHud
+        {
+            get
+            {
+                if (_showHudFrame != Time.frameCount)
+                    RecalculateHudState();
+                return _showHud;
+            }
+        }
 
         public static float ReadyTimer { get; private set; } = 0f;
         public const float READY_DELAY = 0.35f;
@@ -130,6 +148,40 @@ namespace Njord
             WindAngleMap[id] = angle;
         }
 
+        // Bindings whose ship has left the scene, collected while walking ControlMap and
+        // swept afterwards so we never mutate the dictionary mid-enumeration.
+        private static readonly List<ZDOID> _staleShipIds = new List<ZDOID>();
+
+        /// <summary>
+        /// The helm binding now outlives the rudder grab, so a ship that sinks or unloads
+        /// while we hold it would otherwise pin its entry — and the HUD — forever. Drop
+        /// bindings whose ship is no longer in the scene.
+        /// </summary>
+        private static void PruneVanishedShips()
+        {
+            if (ZNetScene.instance == null || ControlMap.Count == 0)
+                return;
+
+            foreach (var kvp in ControlMap)
+            {
+                if (ZNetScene.instance.FindInstance(kvp.Key) == null)
+                    _staleShipIds.Add(kvp.Key);
+            }
+
+            foreach (ZDOID id in _staleShipIds)
+            {
+                ControlMap.Remove(id);
+                WindAngleMap.Remove(id);
+                WindGraceTimerMap.Remove(id);
+                WasInDeadZoneMap.Remove(id);
+
+                if (NjordConfig.Debug_Enable.Value && NjordConfig.Debug_AuthControl.Value)
+                    NjordDebug.Debug($"[Tracker] Pruned binding for vanished ship {id}.");
+            }
+
+            _staleShipIds.Clear();
+        }
+
         // Rate-limit noisy per-tick debug logs
         private static float _lastLookupLogTime = -10f;
         private const float LOOKUP_LOG_INTERVAL = 2f;
@@ -188,15 +240,21 @@ namespace Njord
             if (pid == 0)
                 return false;
 
+            PruneVanishedShips();
+
             foreach (var kvp in ControlMap)
             {
                 if (kvp.Value == pid)
                 {
                     if (NjordConfig.Debug_Enable.Value && NjordConfig.Debug_AuthControl.Value)
                         NjordDebug.Debug($"[Tracker] LocalPlayerHasControl → TRUE (ship {kvp.Key})");
+
                     return true;
                 }
             }
+
+            if (CurrentController == pid)
+                CurrentController = 0;
 
             if (NjordConfig.Debug_Enable.Value && NjordConfig.Debug_AuthControl.Value)
                 NjordDebug.Debug("[Tracker] LocalPlayerHasControl → FALSE");
@@ -212,12 +270,13 @@ namespace Njord
 
             bool newState = hasPlayer && hasControl && hudEnabled;
 
-            if (ShouldShowHud != newState && NjordConfig.Debug_Enable.Value && NjordConfig.Debug_AuthControl.Value)
+            if (_showHud != newState && NjordConfig.Debug_Enable.Value && NjordConfig.Debug_AuthControl.Value)
             {
                 NjordDebug.Debug($"[Tracker] HUD state changed → {newState}  (hasPlayer={hasPlayer}, hasControl={hasControl}, hudEnabled={hudEnabled})");
             }
 
-            ShouldShowHud = newState;
+            _showHud = newState;
+            _showHudFrame = Time.frameCount;
         }
 
         // ─────────────────────────────────────────────────────────────

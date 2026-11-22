@@ -18,6 +18,7 @@ namespace Njord.HUD
 
         // Styles
         private static GUIStyle _headerStyle;
+        private static GUIStyle _headerNameStyle;
         private static GUIStyle _sectionStyle;
         private static GUIStyle _labelStyle;
         private static GUIStyle _smallLabelStyle;
@@ -27,9 +28,24 @@ namespace Njord.HUD
         // Background color (slightly darker)
         private static readonly Color _bgColor = new Color(0f, 0f, 0f, 0.70f);
 
-        // Panel size (original v1)
+        // Panel size (original v1, grown by one physical centimetre top-to-bottom)
         private const float WIDTH = 360f;
-        private const float HEIGHT = 570f;
+        private const float BASE_HEIGHT = 570f;
+        private const float EXTRA_HEIGHT_CM = 1f;
+
+        // Fallback when the platform does not report a display DPI (common on desktop).
+        private const float ASSUMED_DPI = 96f;
+
+        private static float PanelHeight => BASE_HEIGHT + CmToPixels(EXTRA_HEIGHT_CM);
+
+        private static float CmToPixels(float cm)
+        {
+            float dpi = Screen.dpi;
+            if (dpi <= 1f || float.IsNaN(dpi) || float.IsInfinity(dpi))
+                dpi = ASSUMED_DPI;
+
+            return cm * dpi / 2.54f;
+        }
 
         // ─────────────────────────────────────────────────────────────
         // INITIALIZATION
@@ -46,7 +62,7 @@ namespace Njord.HUD
                 Plugin.HudPositionX.Value,
                 Plugin.HudPositionY.Value,
                 WIDTH,
-                HEIGHT
+                PanelHeight
             );
         }
 
@@ -56,6 +72,11 @@ namespace Njord.HUD
                 return;
 
             _hudCreated = true;
+
+            // Screen.dpi is only trustworthy once the display is up, so take the height
+            // again now rather than relying on whatever it read back in Plugin.Awake.
+            _hudRect.height = PanelHeight;
+
             NjordDebug.Info("[HUD] Njord HUD initialized.");
         }
 
@@ -86,7 +107,20 @@ namespace Njord.HUD
             GUILayout.Space(4f);
 
             // Vessel
-            GUILayout.Label($"Vessel: {Njord_Telemetry.VesselName}", _labelStyle);
+            string givenName = Njord_Telemetry.VesselGivenName;
+            string tierStars = Njord_Telemetry.VesselTier;
+            string tierSuffix = string.IsNullOrEmpty(tierStars) ? "" : $"  {tierStars}";
+
+            if (!string.IsNullOrEmpty(givenName))
+            {
+                GUILayout.Label($"Vessel: {givenName}{tierSuffix}", _headerNameStyle);
+                GUILayout.Label($"Hull:   {NjordShipyard.DisplayName(Njord_Telemetry.VesselName)}", _smallLabelStyle);
+            }
+            else
+            {
+                GUILayout.Label($"Vessel: {NjordShipyard.DisplayName(Njord_Telemetry.VesselName)}{tierSuffix}", _labelStyle);
+                GUILayout.Label("Hull:   unnamed  (Alt + Use at the helm to christen)", _smallLabelStyle);
+            }
 
             string status =
                 $"Status: {(Njord_Telemetry.IsFloating ? "Floating ✓" : "Not Floating ✗")}   " +
@@ -242,6 +276,13 @@ namespace Njord.HUD
             _headerStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = new Color(0.9f, 0.8f, 0.5f) }
+            };
+
+            _headerNameStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 14,
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = new Color(0.9f, 0.8f, 0.5f) }
             };

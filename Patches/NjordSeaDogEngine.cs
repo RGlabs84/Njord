@@ -22,6 +22,35 @@ namespace Njord.Patches
 
         private static readonly Dictionary<Ship, float> _lastDebugLog = new Dictionary<Ship, float>();
 
+        // How long the controlling player must be off the boat before Njord hands the helm
+        // back. Riding out a frame or two of trigger flicker keeps a wave-jostled deck from
+        // dropping the helm mid-voyage.
+        private const float OFF_BOAT_RELEASE_DELAY = 0.5f;
+        private static readonly Dictionary<Ship, float> _offBoatTimers = new Dictionary<Ship, float>();
+
+        // Backstop only. The hull's physics normally reach the helmsman because the machine
+        // that was simulating it hands them over on hearing the server's broadcast (see
+        // NjordAuthorityEngine.HandOffHullIfOwner) - a claim written from THIS side while
+        // that machine still simulates is undone by its next packet, and the two sides trade
+        // the hull back and forth, each swap a hard snap of the deck, until timing luck ends
+        // it. So this side only claims after it has lacked the hull for a full second, long
+        // past any hand-off that is going to arrive: by then nobody is writing to it and the
+        // claim is uncontested. Shortening this does not speed up a hand-off; it starts a fight.
+        private const float RECLAIM_GRACE_DELAY = 1.0f;
+        private static readonly Dictionary<Ship, float> _reclaimGraceTimers = new Dictionary<Ship, float>();
+
+        // A machine that simulates a hull with people aboard and no record of who steers it
+        // (a late joiner, most likely) asks the server rather than contesting the helmsman
+        // unknowingly. One small RPC per hull at this interval, only while in that state.
+        private const float STATE_QUERY_INTERVAL = 2f;
+        private static readonly Dictionary<Ship, float> _stateQueryTimers = new Dictionary<Ship, float>();
+
+        // Transition-only ownership/control trace (Debug_AuthControl). Logged on change, never
+        // per tick, so it can stay on during a long session without flooding the log or
+        // perturbing timing in the very path it is observing.
+        private static readonly Dictionary<Ship, bool> _traceLastControlling = new Dictionary<Ship, bool>();
+        private static readonly Dictionary<Ship, bool> _traceLastOwner = new Dictionary<Ship, bool>();
+
         static MethodBase TargetMethod()
         {
             var shipType = AccessTools.TypeByName("Ship");
@@ -81,14 +110,136 @@ namespace Njord.Patches
             long localPID = Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerID() : 0;
             bool playerIsControlling = controller != 0 && localPID != 0 && controller == localPID;
 
+            // Whether this machine simulates the hull. Everything that pushes the hull is
+            // gated on it, as vanilla's own CustomFixedUpdate is: a force applied to a hull
+            // another machine simulates only fights the sync that will overwrite it.
+            bool ownsHull = nview is ZNetView ownerNview && ownerNview.IsValid() && ownerNview.IsOwner();
+
+            if (__instance is Ship traceShip)
+            {
+                _traceLastControlling.TryGetValue(traceShip, out bool wasControlling);
+                if (playerIsControlling != wasControlling)
+                {
+                    NjordDebug.Auth($"[SeaDog] {traceShip.name} controlling {wasControlling} -> {playerIsControlling} (controller={controller}, localPID={localPID}, t={Time.fixedTime:0.00})");
+                    _traceLastControlling[traceShip] = playerIsControlling;
+                }
+
+                _traceLastOwner.TryGetValue(traceShip, out bool wasOwner);
+                if (ownsHull != wasOwner)
+                {
+                    NjordDebug.Auth($"[SeaDog] {traceShip.name} IsOwner {wasOwner} -> {ownsHull} (t={Time.fixedTime:0.00})");
+                    _traceLastOwner[traceShip] = ownsHull;
+                }
+            }
+
+            // ─────────────────────────────────────────────────────────────
+            // HELM LIFETIME
+            // Njord holds the helm binding after the rudder is dropped so the ship keeps
+            // her way, exactly as vanilla does. This is where we give it back: once the
+            // helmsman is genuinely off the boat, release and let her coast to a stop.
+            // ─────────────────────────────────────────────────────────────
+            bool localAboard = false;
+
+            if (playerIsControlling && __instance is Ship helmShip)
+            {
+                localAboard = helmShip.IsPlayerInBoat(Player.m_localPlayer);
+
+                if (localAboard)
+                {
+                    _offBoatTimers.Remove(helmShip);
+                }
+                else
+                {
+                    _offBoatTimers.TryGetValue(helmShip, out float offBoat);
+                    offBoat += fixedDeltaTime;
+
+                    if (offBoat >= OFF_BOAT_RELEASE_DELAY)
+                    {
+                        _offBoatTimers.Remove(helmShip);
+                        NjordAuthorityEngine.ReleaseHelm(helmShip, localPID);
+                        return;
+                    }
+
+                    _offBoatTimers[helmShip] = offBoat;
+                }
+            }
+
             Njord_ShipControlTracker.UpdateController(controller, fixedDeltaTime);
 
-            // ZDO ownership safety net: if local player is the controller, ensure we own the ship ZDO
-            if (playerIsControlling && nview is ZNetView shipNview && shipNview.IsValid() && !shipNview.IsOwner())
+            // ─────────────────────────────────────────────────────────────
+            // HULL HAND-OFF (the side that simulates the hull)
+            // If someone on another machine holds the helm of a hull this machine simulates,
+            // give it to them - the way vanilla's Ship.UpdateOwner gives a hull to the crew
+            // when its owner steps off. The broadcast handler does this the moment it hears
+            // of the helmsman; this catches a helmsman whose player object loaded here later.
+            // ─────────────────────────────────────────────────────────────
+            bool isServer = ZNet.instance != null && ZNet.instance.IsServer();
+
+            if (ownsHull && controller != 0 && !playerIsControlling && __instance is Ship handoffShip)
+            {
+                if (NjordAuthorityEngine.HandOffHullIfOwner(handoffShip, controller))
+                    ownsHull = false;
+            }
+
+            // Simulating a hull with people aboard and no idea who steers it: ask, so that if
+            // there is a helmsman we hand over instead of contesting them without knowing.
+            if (ownsHull && controller == 0 && !isServer && __instance is Ship askShip)
+            {
+                if (askShip.HasPlayerOnboard())
+                {
+                    _stateQueryTimers.TryGetValue(askShip, out float sinceQuery);
+                    sinceQuery += fixedDeltaTime;
+
+                    if (sinceQuery >= STATE_QUERY_INTERVAL)
+                    {
+                        sinceQuery = 0f;
+                        NjordAuthorityEngine.Client_RequestAuthorityState(askShip);
+                    }
+
+                    _stateQueryTimers[askShip] = sinceQuery;
+                }
+                else
+                {
+                    _stateQueryTimers.Remove(askShip);
+                }
+            }
+            else if (__instance is Ship quietShip)
+            {
+                _stateQueryTimers.Remove(quietShip);
+            }
+
+            // ─────────────────────────────────────────────────────────────
+            // RECLAIM BACKSTOP (the side that holds the helm)
+            // Normally the hull arrives by hand-off within a round-trip. Only after a full
+            // RECLAIM_GRACE_DELAY without it - the previous simulator gone, unloaded, or
+            // otherwise never going to answer - does the helmsman claim it outright, by
+            // which point nobody else is writing to it. Requires being aboard: once we step
+            // off, vanilla hands the hull to a remaining passenger, and clawing it back would
+            // be a tug-of-war over physics authority during the release window.
+            // ─────────────────────────────────────────────────────────────
+            bool readyToReclaim = false;
+
+            if (playerIsControlling && localAboard && __instance is Ship graceShip)
+            {
+                if (ownsHull)
+                {
+                    _reclaimGraceTimers.Remove(graceShip);
+                }
+                else
+                {
+                    _reclaimGraceTimers.TryGetValue(graceShip, out float grace);
+                    grace += fixedDeltaTime;
+                    _reclaimGraceTimers[graceShip] = grace;
+                    readyToReclaim = grace >= RECLAIM_GRACE_DELAY;
+                }
+            }
+
+            if (playerIsControlling && localAboard && readyToReclaim && !ownsHull && __instance is Ship claimShip && nview is ZNetView shipNview && shipNview.IsValid())
             {
                 shipNview.ClaimOwnership();
-                if (logThisTick)
-                    NjordDebug.Debug("[SeaDog] ZDO ownership reclaimed for locally controlled ship.");
+                _reclaimGraceTimers.Remove(claimShip);
+                NjordDebug.Auth($"[SeaDog] {claimShip.name} claimed ZDO ownership outright after {RECLAIM_GRACE_DELAY:0.00}s without a hand-off (t={Time.fixedTime:0.00}).");
+                ownsHull = true;
             }
 
             // ─────────────────────────────────────────────────────────────
@@ -236,6 +387,10 @@ namespace Njord.Patches
                     mult *= vanillaFactor;
             }
 
+            // A refit puts more drive behind the same sail.
+            if (__instance is Ship tieredShip)
+                accel = Safe(accel * NjordShipTier.AccelFactor(tieredShip));
+
             float forwardForce = Safe(accel * mult * 0.85f);
             float reverseForce = Safe(NjordBoatController.GetReverseForce(fixedDeltaTime));
 
@@ -267,10 +422,13 @@ namespace Njord.Patches
                 return;
 
             // ─────────────────────────────────────────────────────────────
-            // FIX: Propulsion must be server-authoritative
-            // Only the controlling player applies propulsion
+            // PROPULSION
+            // Only the helmsman drives the hull, and only once this machine simulates it -
+            // the same gate vanilla's CustomFixedUpdate puts on every force it applies. In
+            // the round-trip between taking the helm and receiving the hull, thrust would
+            // only push a copy that the real simulation overwrites next packet.
             // ─────────────────────────────────────────────────────────────
-            if (playerIsControlling)
+            if (playerIsControlling && ownsHull)
             {
                 Vector3 propulsion = state switch
                 {
@@ -289,20 +447,27 @@ namespace Njord.Patches
             if (__instance is Ship shipInstance)
             {
                 float maxSpeed = NjordShipSpeed.GetMaxSpeedForShip(shipInstance);
-                if (maxSpeed > 0f)
+
+                Vector3 vel = body.linearVelocity;
+                float speed = vel.magnitude;
+
+                if (maxSpeed > 0f && speed > maxSpeed && speed > 0.0001f)
                 {
-                    Vector3 vel = body.linearVelocity;
-                    float speed = vel.magnitude;
+                    Vector3 clamped = vel.normalized * maxSpeed;
+                    body.linearVelocity = clamped;
 
-                    if (speed > maxSpeed && speed > 0.0001f)
-                    {
-                        Vector3 clamped = vel.normalized * maxSpeed;
-                        body.linearVelocity = clamped;
+                    if (debug && logThisTick)
+                        NjordDebug.Debug($"[SeaDog][Limiter] {shipInstance.name} {speed:0.00} → {maxSpeed:0.00}");
 
-                        if (debug && logThisTick)
-                            NjordDebug.Debug($"[SeaDog][Limiter] {shipInstance.name} {speed:0.00} → {maxSpeed:0.00}");
-                    }
+                    // Record what the hull actually did, not what it wanted to do. The
+                    // clamp is the reason the boat never reaches the pre-clamp figure, so
+                    // reporting it would put every record above its own stated ceiling.
+                    speed = maxSpeed;
                 }
+
+                // Deliberately outside the maxSpeed > 0f gate: a hull with no cap in force
+                // is precisely the one whose real top speed nobody has ever measured.
+                NjordSpeedSampler.Sample(shipInstance, speed, maxSpeed, fixedDeltaTime);
             }
 
             // ─────────────────────────────────────────────────────────────

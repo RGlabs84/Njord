@@ -16,7 +16,39 @@ namespace Njord.Core
             return name.Replace("(Clone)", "").Trim().ToLowerInvariant();
         }
 
+        /// <summary>
+        /// The cap Njord is enforcing on this hull right now, including her refit.
+        /// </summary>
         public static float GetMaxSpeedForShip(Ship ship)
+        {
+            float max = GetBaseMaxSpeedForShip(ship);
+
+            if (max <= 0f)
+                return 0f;
+
+            // A refitted hull carries a higher ceiling than her class. Applied here rather
+            // than at the limiter so that everything downstream - the clamp, the HUD's
+            // speed ratio, and the cap the speed sampler publishes - all agree on one
+            // number. Publishing the base cap while sailing to a raised one would make the
+            // exported record look like a cheat.
+            max *= NjordShipTier.SpeedFactor(ship);
+
+            // A loaded Knarr sits lower and drags more: her cap falls with the weight in the hold.
+            max *= NjordKnarr.CargoSpeedFactor(ship);
+
+            if (max <= 0f || float.IsNaN(max) || float.IsInfinity(max))
+                return 0f;
+
+            return max;
+        }
+
+        /// <summary>
+        /// This hull class's configured cap, before any refit. Separate from the above
+        /// because the shipwright panel has to quote what a refit does to it in m/s: a
+        /// multiplier alone is a claim about speed, and on a server whose caps are set
+        /// beyond anything a hull can reach it is a false one.
+        /// </summary>
+        public static float GetBaseMaxSpeedForShip(Ship ship)
         {
             if (ship == null)
                 return 0f;
@@ -25,14 +57,22 @@ namespace Njord.Core
 
             float max = 0f;
 
-            if (name.Contains("raft"))
+            // The Knarr is vanilla's Trailership prefab, finished (NjordKnarr).
+            if (name.Contains("trailership"))
+                max = NjordConfig.MaxSpeed_Knarr.Value;
+            else if (name.Contains("raft"))
                 max = NjordConfig.MaxSpeed_Raft.Value;
             else if (name.Contains("karve"))
                 max = NjordConfig.MaxSpeed_Karve.Value;
-            else if (name.Contains("longship"))
-                max = NjordConfig.MaxSpeed_Longship.Value;
-            else if (name.Contains("drakkar"))
+            // The vanilla hulls are named VikingShip and VikingShip_Ashlands; "longship" and
+            // "drakkar" are what players call them, not what the prefabs are called. Matching
+            // only the spoken names meant neither ever resolved, so both fell through to
+            // max = 0 and the limiter — which is gated on max > 0 — never ran on them.
+            // Ashlands is tested first because "vikingship" is a substring of it.
+            else if (name.Contains("vikingship_ashlands") || name.Contains("drakkar"))
                 max = NjordConfig.MaxSpeed_Drakkar.Value;
+            else if (name.Contains("vikingship") || name.Contains("longship"))
+                max = NjordConfig.MaxSpeed_Longship.Value;
 
             if (Plugin.OdinShipDetected || Plugin.OdinShipPlusDetected)
             {

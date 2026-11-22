@@ -305,6 +305,23 @@ namespace Njord
              catch { }
             _emitters[ship] = emitter;
 
+            // The emitter is a child of the ship, so Unity destroys it with the hull on every teardown
+            // path (wreck, dismantle, zone unload, logout). What Unity cannot do is drop the _emitters /
+            // _wakeSamplers entries keyed on the ship: a stale entry reads as a "null" emitter and keeps
+            // the Ship key alive. A component on the ship's own GameObject gets the OnDestroy call and
+            // clears the books. (This replaced a Harmony patch on Ship.OnDestroy, which never existed.)
+            try
+            {
+                if (ship is UnityEngine.Component shipComp && shipComp.gameObject != null)
+                {
+                    var cleanup = shipComp.gameObject.GetComponent<Njord.Patches.NjordShipEmitterCleanup>();
+                    if (cleanup == null)
+                        cleanup = shipComp.gameObject.AddComponent<Njord.Patches.NjordShipEmitterCleanup>();
+                    cleanup.Ship = ship;
+                }
+            }
+            catch { }
+
              NjordDebug.Log("[VFX-Sprite] Created sprite emitter for ship.");
              // If configured, try to piggyback on any existing wake ParticleSystem to sample positions
              try

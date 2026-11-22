@@ -1,9 +1,9 @@
 {
   "name": "Njord",
-  "version_number": "1.3.2",
-  "website_url": "https://discord.gg/GTTCnGS6Ym",
-  "description": "A mythic overhaul of Valheim’s ship handling, steering, acceleration, and sea‑faring experience. Including a HUD and OdinShipPlus Support.",
+  "version_number": "2.1.0",
+  "website_url": "https://ravenirongames.com/",
+  "description": "Take the helm of the sea. A rudder with teeth, a top speed per hull, a Harbourmaster with a free first ship and four-star refits, and the Knarr: Valheim’s unfinished merchant ship, finished, with a shop on her deck.",
   "dependencies": [
-    "denikson-BepInExPack_Valheim-5.4.2100"
+    "denikson-BepInExPack_Valheim-5.4.2360"
   ]
 }

@@ -1,9 +1,14 @@
 [Bb]in/
 [Oo]bj/
-[Dd]ebug/
 [Rr]elease/
 .idea/
 .vs/
 *.user
 *.suo
 *.pdb
+# working files that are not for the public repo
+__pycache__/
+HexiumDist/*.zip
+STATUS.md
+LOG to debug/
+njord132issue.txt
