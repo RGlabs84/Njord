@@ -122,6 +122,7 @@ namespace Njord
 
             NjordShipwrightPanel.Tick();
             NjordKnarrShopPanel.Tick();
+            NjordBoatUpkeep.Tick(Time.deltaTime);
         }
 
         private void OnGUI()

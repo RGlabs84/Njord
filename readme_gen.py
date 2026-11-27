@@ -45,6 +45,7 @@ SECTION_WHAT = {
     "12 - Shipwright": "the Harbourmaster: where she stands, what she sells, the free hull and every price",
     "13 - Hull Upgrades": "refits: the highest star, what each star gives, and its price multiple",
     "14 - Knarr": "the Knarr, her hold and how cargo slows her, her shop, and trade runs",
+    "15 - Boat Repair": "auto boat repair: on or off, how often, and how far around each player",
     "HUD": "the HUD and where it sits; F7 and dragging set these for you",
 }
 

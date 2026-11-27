@@ -127,6 +127,11 @@ namespace Njord.Core
         public static SyncedConfigEntry<float>  Trade_CapMultiplier = null!;
         public static SyncedConfigEntry<float>  Trade_SellRadius = null!;
 
+        // 15 - Boat Repair (auto repair, ported from Wonderland's boat upkeep)
+        public static SyncedConfigEntry<bool>  BoatRepair_Enable = null!;
+        public static SyncedConfigEntry<float> BoatRepair_Interval = null!;
+        public static SyncedConfigEntry<float> BoatRepair_PlayerRadius = null!;
+
         // 10 - Debug
         public static SyncedConfigEntry<bool> Debug_Enable = null!;
         public static SyncedConfigEntry<bool> Debug_PhysicsWind = null!;
@@ -398,6 +403,17 @@ namespace Njord.Core
                 new ConfigDescription("The most a crate can fetch, as a multiple of Trade_GoodsPrice. [Range: 0.1f - 100f].", new AcceptableValueRange<float>(0.1f, 100f)));
             Trade_SellRadius = config("14 - Knarr", "Trade_SellRadius", 40f,
                 new ConfigDescription("How close (m) the Knarr must be moored to a trader to sell him her cargo. [Range: 5f - 200f].", new AcceptableValueRange<float>(5f, 200f)));
+
+            // ─────────────────────────────────────────────────────────
+            // 15 - Boat Repair
+            // ─────────────────────────────────────────────────────────
+            // Server-side: only the server's value matters, and it is synced so the panel shows the truth.
+            BoatRepair_Enable = config("15 - Boat Repair", "BoatRepair_Enable", false,
+                "Repair damaged boats to full health automatically, at sea or moored, on the server. A boat someone is aboard or near is repaired through that player's own game (vanilla's repair message: no hammer, no effects); a boat nobody is near is written by the server. Full health includes the hull's upgrade tier. Read at use time; safe to change while running.");
+            BoatRepair_Interval = config("15 - Boat Repair", "BoatRepair_Interval", 60f,
+                new ConfigDescription("Seconds between repair passes. Each pass checks the boats around every connected player and starts a walk over every boat in the world, spread over frames. A boat under attack is repaired to full on each pass, so a short interval makes her hard to sink. [Range: 5f - 600f]." + safeDesc, new AcceptableValueRange<float>(5f, 600f)));
+            BoatRepair_PlayerRadius = config("15 - Boat Repair", "BoatRepair_PlayerRadius", 128f,
+                new ConfigDescription("Metres around each player checked on every pass. Damage only happens near a player, so this pass is what keeps up; the world walk catches the rest. [Range: 16f - 512f]." + safeDesc, new AcceptableValueRange<float>(16f, 512f)));
         }
     }
 }

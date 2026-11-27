@@ -2,6 +2,15 @@
 
 ---
 
+## ⚓ v2.1.1 — Auto boat repair
+> [!NOTE]
+> **Only the server needs 2.1.1.** The ServerSync floor stays at `2.1.0`: a 2.1.0 player joins a 2.1.1 server as before.
+
+- **Auto boat repair** (new section **15 - Boat Repair**, off out of the box; ported from Wonderland's boat upkeep). With `BoatRepair_Enable` on, the server brings every damaged boat back to full health every `BoatRepair_Interval` seconds (60), at sea or moored, with no hammer or workbench. Each pass checks the boats within `BoatRepair_PlayerRadius` (128 m) of every player and then walks every boat in the world a few milliseconds per frame. A boat a player's game is running is repaired through that player's game (vanilla's own repair message, so the fix holds instead of reverting at the next hit); a boat nobody is near is fixed by the server. Full health includes the hull's refit stars and the world-level bonus. Every hull with a Ship component counts, so the Knarr and modded hulls are covered.
+- A boat under attack is repaired to full on each pass, so a short interval makes boats hard to sink.
+
+---
+
 ## ⚓ v2.1.0 — The Knarr: the Trailership, finished
 > [!IMPORTANT]
 > **Every player and the server need 2.1.0**: the ServerSync floor rises from `2.0.5` to `2.1.0`. A 2.0.x client would see a Knarr as vanilla's broken Trailership and would not know the trade goods crate.

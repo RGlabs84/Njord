@@ -3,7 +3,7 @@
 # ⚓ Njord
 
 ![ᛚ NJORD · MASTER OF THE SEA](https://img.shields.io/badge/NJORD-MASTER_OF_THE_SEA-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxM1YxTDggNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTFjYjg4IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
-![VERSION · 2.1.0](https://img.shields.io/badge/VERSION-2.1.0-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 2.1.1](https://img.shields.io/badge/VERSION-2.1.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![SERVER + CLIENTS · INSTALL ON BOTH](https://img.shields.io/badge/SERVER_%2B_CLIENTS-INSTALL_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | 🏁 **Top speed** | 🏗️ **1 free hull** | ⛵ **40 slots** | 🔒 **Synced** |
@@ -20,9 +20,11 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 
 ---
 
-![ᛞ NEW IN 2.1.0 · THE KNARR](https://img.shields.io/badge/NEW_IN_2.1.0-THE_KNARR-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 2.1.1 · AUTO BOAT REPAIR, AND THE KNARR](https://img.shields.io/badge/NEW_IN_2.1.1-AUTO_BOAT_REPAIR%2C_AND_THE_KNARR-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
-**Valheim ships a merchant ship it never finished: the Trailership. Njord finishes her as the Knarr.**
+**Auto boat repair (off out of the box).** Turn on `BoatRepair_Enable` and the server brings every damaged boat back to full health every `BoatRepair_Interval` seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
+
+**From 2.1.0: Valheim ships a merchant ship it never finished, the Trailership. Njord finishes her as the Knarr.**
 
 | You | It |
 |---|---|
@@ -31,7 +33,7 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | **Alt + Use on her hold**, as her builder | price anything in it and open shop. Other players buy while she is moored |
 | **Carry trade goods** from a Harbourmaster | moor within 40 m of Haldor, Hildir, the Bog Witch or a Harbourmaster and **Alt + Use** on them sells the lot: every kilometre carried adds 60% of the price, up to 4× |
 
-⚠️ **2.1.0 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership).
+⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). 2.1.1 itself only changes the server: a 2.1.0 player can join a 2.1.1 server.
 
 🔹 **Also fixed:** the Njord readout no longer stays on screen after your boat is destroyed, and `njord.harbour.forget` can no longer wipe every harbour site by accident — it now takes a range, a point or `all`.
 
@@ -304,7 +306,7 @@ Run `njord.harbour.remove all` first, standing where your players' harbours are,
 |---|---|---|
 | the HUD and where it sits · debug logs | every handling, wind, speed, wake, shop and refit setting (locked by default) · who has had a free hull · admin commands · the ship's-log files | the helm hand-over · the shipyard · ship names and stars · the Knarr, her shop and trade runs |
 
-> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **2.1.0 is one that does**: the Knarr and her trade goods are new on the wire. Works in single player too, and is safe to add mid-playthrough.
+> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **2.1.1 is one that does**: the Knarr and her trade goods are new on the wire. Works in single player too, and is safe to add mid-playthrough.
 
 ---
 
@@ -343,6 +345,7 @@ Run `njord.harbour.remove all` first, standing where your players' harbours are,
 | 12 – Shipwright | `Vendor_Enable` (on) · `Vendor_AutoPlace` (on) · `Vendor_Name` (Harbourmaster) · `Vendor_HullList` (empty) · `Vendor_FirstBoat_Enable` (on) · `Vendor_FirstBoat_Hull` (Karve) · `Vendor_Cost_Default` (Wood:60) · `Vendor_Cost_Raft` (Wood:40,LeatherScraps:12) · `Vendor_Cost_Karve` (FineWood:60,DeerHide:20,BronzeNails:80,Resin:40) · `Vendor_Cost_Longship` (FineWood:80,ElderBark:80,IronNails:100,DeerHide:20) · `Vendor_Cost_Drakkar` (FineWood:80,ElderBark:80,IronNails:100,BlackMetal:60) | the Harbourmaster: where she stands, what she sells, the free hull and every price |
 | 13 – Hull Upgrades | `Upgrade_Enable` (on) · `Upgrade_MaxTier` (4) · `Upgrade_Tier2` (speed:1.12,accel:1.25,health:1.25,cargo:0) · `Upgrade_Tier3` (speed:1.25,accel:1.55,health:1.60,cargo:0) · `Upgrade_Tier4` (speed:1.40,accel:1.95,health:2.00,cargo:0) · `Upgrade_CostMultiplier` (2,3,4) | refits: the highest star, what each star gives, and its price multiple |
 | 14 – Knarr | `Knarr_Enable` (on) · `Knarr_Name` (Knarr) · `Knarr_Recipe` (FineWood:80,ElderBark:60,IronNails:120,LinenThread:20) · `Vendor_Cost_Knarr` (FineWood:80,ElderBark:60,IronNails:120,LinenThread:20) · `MaxSpeed_Knarr` (21) · `Knarr_Mass` (2600) · `Knarr_HoldWidth` (8) · `Knarr_HoldHeight` (5) · `Knarr_CargoLightKg` (300) · `Knarr_CargoHeavyKg` (1500) · `Knarr_CargoHeavySpeed` (0.7) · `Shop_Enable` (on) · `Trade_Enable` (on) · `Trade_GoodsPrice` (60) · `Trade_FloorMultiplier` (0.8) · `Trade_PerKm` (0.6) · `Trade_CapMultiplier` (4) · `Trade_SellRadius` (40) | the Knarr, her hold and how cargo slows her, her shop, and trade runs |
+| 15 – Boat Repair | `BoatRepair_Enable` (off) · `BoatRepair_Interval` (60) · `BoatRepair_PlayerRadius` (128) | auto boat repair: on or off, how often, and how far around each player |
 
 </details>
 

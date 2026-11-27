@@ -19,7 +19,7 @@
          on every build, which is right for a release and ruinous for a test bed. Raise it
          only when an older client would actually get something wrong - a synced config
          entry renamed or retyped, or an RPC signature changed. -->
-    <NjordVersion>2.1.0</NjordVersion>
+    <NjordVersion>2.1.1</NjordVersion>
     <NjordSyncFloor>2.1.0</NjordSyncFloor>
     <Version>$(NjordVersion)</Version>
 

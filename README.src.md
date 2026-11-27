@@ -26,9 +26,11 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 
 ---
 
-{{rune ᛞ | NEW IN {{version}} | THE KNARR | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | AUTO BOAT REPAIR, AND THE KNARR | 8b1e1e}}
 
-**Valheim ships a merchant ship it never finished: the Trailership. Njord finishes her as the Knarr.**
+**Auto boat repair (off out of the box).** Turn on {{key BoatRepair_Enable}} and the server brings every damaged boat back to full health every {{key BoatRepair_Interval}} seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
+
+**From 2.1.0: Valheim ships a merchant ship it never finished, the Trailership. Njord finishes her as the Knarr.**
 
 | You | It |
 |---|---|
@@ -37,7 +39,7 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | **Alt + Use on her hold**, as her builder | price anything in it and open shop. Other players buy while she is moored |
 | **Carry trade goods** from a Harbourmaster | moor within {{gen set_Trade_SellRadius}} m of Haldor, Hildir, the Bog Witch or a Harbourmaster and **Alt + Use** on them sells the lot: every kilometre carried adds {{gen pct_Trade_PerKm}} of the price, up to {{gen set_Trade_CapMultiplier}}× |
 
-⚠️ **{{version}} is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership).
+⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). {{version}} itself only changes the server: a 2.1.0 player can join a {{version}} server.
 
 🔹 **Also fixed:** the Njord readout no longer stays on screen after your boat is destroyed, and `njord.harbour.forget` can no longer wipe every harbour site by accident — it now takes a range, a point or `all`.
 
