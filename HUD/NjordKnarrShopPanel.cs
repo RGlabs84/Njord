@@ -24,8 +24,6 @@ namespace Njord.HUD
 
         private static Ship _ship;
         private static bool _builder;
-        private static Rect _rect;
-        private static Vector2 _scroll;
         private static string _message;
         private static Action _pending;
 
@@ -42,9 +40,11 @@ namespace Njord.HUD
 
         public static void Open(Ship ship, bool builder)
         {
+            if (NjordShipwrightPanel.IsOpen)
+                NjordShipwrightPanel.Close();   // one Njord window at a time
+
             _ship = ship;
             _builder = builder;
-            _scroll = Vector2.zero;
             _message = null;
             _pending = null;
             _counts.Clear();
@@ -58,11 +58,17 @@ namespace Njord.HUD
             foreach (var p in prices.Prices)
                 _priceText[p.Key] = p.Value.ToString(CultureInfo.InvariantCulture);
 
-            _rect = new Rect((Screen.width - Width) * 0.5f, (Screen.height - Height) * 0.5f, Width, Height);
+            Window.Open();
         }
+
+        // Menus schema v2 (NjordWindow): dragged by any empty part, remembered in [Windows] Knarr Shop X / Y.
+        private static readonly NjordWindow Window =
+            new NjordWindow("KnarrShop", Width, Height, () => Plugin.KnarrShopWindowX, () => Plugin.KnarrShopWindowY);
 
         public static void Close()
         {
+            if (_ship != null)
+                Window.Closing();
             _ship = null;
             _pending = null;
         }
@@ -76,7 +82,7 @@ namespace Njord.HUD
             Player player = Player.m_localPlayer;
             if (_ship == null || player == null || player.IsDead()
                 || Vector3.Distance(_ship.transform.position, player.transform.position) > CloseDistance
-                || Input.GetKeyDown(KeyCode.Escape))
+                || Input.GetKeyDown(KeyCode.Escape) || NjordWindow.VanillaMenuOpen())
             {
                 Close();
                 return;
@@ -89,7 +95,7 @@ namespace Njord.HUD
                 if (last.answer.Ok)
                 {
                     _amber.Remove(_waiting.ware);
-                    _message = $"Bought {_waiting.count} for {last.answer.UnitPrice * _waiting.count} coins.";
+                    _message = NjordText.L("njord_shop_bought", _waiting.count, last.answer.UnitPrice * _waiting.count);
                 }
                 else if (last.answer.Reason == NjordKnarrShop.Reason.PriceChanged)
                 {
@@ -104,7 +110,7 @@ namespace Njord.HUD
             }
             else if (_waiting.nonce != 0 && Time.time - _waiting.at > 10f)
             {
-                _message = "She did not answer. Nothing was taken from you; try again.";
+                _message = NjordText.L("njord_shop_no_answer");
                 _waiting = default;
             }
         }
@@ -114,28 +120,15 @@ namespace Njord.HUD
             if (!IsOpen)
                 return;
 
-            GiltFrameTheme.EnsureBuilt(GiltFrameTheme.Gold);
-
             string name = NjordShipName.Get(_ship);
             string hull = NjordShipyard.DisplayName(_ship.gameObject.name);
-            GiltFrameTheme.DrawWindow(_rect, string.IsNullOrEmpty(name) ? $"{hull}: {(_builder ? "her shop" : "her wares")}" : $"{name}: {(_builder ? "her shop" : "her wares")}");
+            string title = NjordText.L(_builder ? "njord_shop_title_shop" : "njord_shop_title_wares", string.IsNullOrEmpty(name) ? hull : name);
 
-            Rect body = GiltFrameTheme.Body(_rect);
-            GUILayout.BeginArea(body);
-            GUILayout.BeginVertical();
-
-            if (_builder) DrawSeller();
-            else DrawBuyer();
-
-            if (!string.IsNullOrEmpty(_message))
+            if (Window.Draw(title, null, _builder ? (Action)DrawSeller : DrawBuyer, _message))
             {
-                GUILayout.Space(4f);
-                GUILayout.Label(_message, GiltFrameTheme.Key);
+                Close();
+                return;
             }
-
-            GUILayout.EndVertical();
-            GUILayout.EndArea();
-            GUI.Label(GiltFrameTheme.FooterLine(_rect), "Esc closes.", GiltFrameTheme.Footer);
 
             if (_pending != null)
             {
@@ -156,28 +149,27 @@ namespace Njord.HUD
             var prices = NjordKnarrShop.Prices(_ship);
             Inventory hold = NjordKnarrShop.Hold(_ship);
 
-            GUILayout.Label($"Your coins: {coins}", GiltFrameTheme.Value);
+            GUILayout.Label(NjordText.L("njord_shop_your_coins", coins), GiltFrameTheme.Value);
             if (!prices.Open)
             {
-                GUILayout.Label("Her shop is shut.", GiltFrameTheme.Note);
+                GUILayout.Label(NjordText.L("njord_shop_r_closed"), GiltFrameTheme.Note);
                 return;
             }
             if (!NjordKnarrShop.IsMoored(_ship))
-                GUILayout.Label("She is under way: she sells only while moored.", GiltFrameTheme.Note);
+                GUILayout.Label(NjordText.L("njord_shop_under_way"), GiltFrameTheme.Note);
 
             var owed = NjordKnarrShop.OwedTo(_ship, NjordKnarrClient.LocalId)
                 .Where(r => !NjordKnarrClient.Inbox.Contains(r.Id)).ToList();
             if (owed.Count > 0)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{owed.Count} deal{(owed.Count == 1 ? "" : "s")} waiting for you to collect.", GiltFrameTheme.Header);
-                if (GUILayout.Button("Collect", GiltFrameTheme.Primary, GUILayout.Width(120f)))
+                GUILayout.Label(NjordText.Count("njord_shop_owed", owed.Count), GiltFrameTheme.Header);
+                if (GUILayout.Button(new GUIContent(NjordText.L("njord_shop_collect"), NjordText.L("njord_shop_collect_tip")), GiltFrameTheme.Primary, GUILayout.Width(120f)))
                     _pending = () => NjordKnarrNet.Of(_ship)?.Claim();
                 GUILayout.EndHorizontal();
             }
 
             GUILayout.Space(6f);
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
 
             bool any = false;
             foreach (var pair in prices.Prices.OrderBy(p => DisplayName(p.Key)))
@@ -195,14 +187,14 @@ namespace Njord.HUD
 
                 Color was = GUI.color;
                 if (amber) GUI.color = new Color(1f, 0.72f, 0.2f);
-                GUILayout.Label($"{unit} c", GiltFrameTheme.Value, GUILayout.Width(70f));
+                GUILayout.Label(NjordText.L("njord_shop_unit_price", unit), GiltFrameTheme.Value, GUILayout.Width(70f));
                 GUI.color = was;
 
                 if (!_counts.TryGetValue(pair.Key, out string countText)) countText = "1";
                 _counts[pair.Key] = GUILayout.TextField(countText, 4, GiltFrameTheme.Field, GUILayout.Width(50f));
 
                 GUI.enabled = _waiting.nonce == 0;
-                if (GUILayout.Button(amber ? "Confirm" : "Buy", GiltFrameTheme.Button, GUILayout.Width(90f)))
+                if (GUILayout.Button(NjordText.L(amber ? "njord_shop_confirm" : "njord_ui_buy"), GiltFrameTheme.Button, GUILayout.Width(90f)))
                 {
                     var ware = pair.Key;
                     int count = ParseCount(_counts[pair.Key], stock);
@@ -214,9 +206,8 @@ namespace Njord.HUD
             }
 
             if (!any)
-                GUILayout.Label("Nothing she sells is in her hold.", GiltFrameTheme.Note);
+                GUILayout.Label(NjordText.L("njord_shop_nothing"), GiltFrameTheme.Note);
 
-            GUILayout.EndScrollView();
         }
 
         private static void SendDeal(NjordKnarrShop.Ware ware, int count, int unitSeen)
@@ -229,13 +220,13 @@ namespace Njord.HUD
             int coins = NjordTrade.Coins(player);
             if (coins < unitSeen * count)
             {
-                _message = $"That is {unitSeen * count} coins; you have {coins}.";
+                _message = NjordText.L("njord_shop_too_dear", unitSeen * count, coins);
                 return;
             }
 
             long nonce = NjordKnarrClient.NewNonce();
             _waiting = (nonce, ware, count, Time.time);
-            _message = "Asking her...";
+            _message = NjordText.L("njord_shop_asking");
             net.RequestDeal(new NjordKnarrShop.Deal
             {
                 Nonce = nonce,
@@ -260,12 +251,11 @@ namespace Njord.HUD
             Inventory hold = NjordKnarrShop.Hold(_ship);
 
             GUILayout.BeginHorizontal();
-            _openDraft = GUILayout.Toggle(_openDraft, _openDraft ? "  Shop OPEN: only you can open her hold" : "  Shop shut: her hold is public", GiltFrameTheme.Value);
+            _openDraft = GUILayout.Toggle(_openDraft, "  " + NjordText.L(_openDraft ? "njord_shop_open" : "njord_shop_shut"), GiltFrameTheme.Value);
             GUILayout.EndHorizontal();
-            GUILayout.Label("A price in coins for each thing you will sell. Leave it blank to keep it.", GiltFrameTheme.Note);
+            GUILayout.Label(NjordText.L("njord_shop_price_hint"), GiltFrameTheme.Note);
             GUILayout.Space(6f);
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
 
             var wares = new List<NjordKnarrShop.Ware>();
             if (hold != null)
@@ -277,7 +267,7 @@ namespace Njord.HUD
                 }
 
             if (wares.Count == 0)
-                GUILayout.Label("Her hold is empty: put what you want to sell in it first.", GiltFrameTheme.Note);
+                GUILayout.Label(NjordText.L("njord_shop_hold_empty"), GiltFrameTheme.Note);
 
             foreach (var w in wares.OrderBy(DisplayName))
             {
@@ -285,13 +275,12 @@ namespace Njord.HUD
                 GUILayout.Label($"{DisplayName(w)}  x{NjordKnarrShop.InHold(hold, w)}", GiltFrameTheme.Value, GUILayout.Width(300f));
                 if (!_priceText.TryGetValue(w, out string text)) text = "";
                 _priceText[w] = GUILayout.TextField(text, 6, GiltFrameTheme.Field, GUILayout.Width(80f));
-                GUILayout.Label("coins", GiltFrameTheme.Note);
+                GUILayout.Label(NjordText.L("njord_shop_coins"), GiltFrameTheme.Note);
                 GUILayout.EndHorizontal();
             }
 
-            GUILayout.EndScrollView();
 
-            if (GUILayout.Button("Save the prices", GiltFrameTheme.Primary, GUILayout.Width(200f)))
+            if (GUILayout.Button(NjordText.L("njord_shop_save"), GiltFrameTheme.Primary, GUILayout.Width(200f)))
                 _pending = SavePrices;
         }
 
@@ -304,8 +293,8 @@ namespace Njord.HUD
 
             NjordKnarrNet.Of(_ship)?.RequestSetPrices(NjordKnarrClient.LocalId, list);
             _message = list.Open
-                ? $"Saved: {list.Prices.Count} thing{(list.Prices.Count == 1 ? "" : "s")} for sale, shop open."
-                : "Saved; the shop is shut.";
+                ? NjordText.Count("njord_shop_saved", list.Prices.Count)
+                : NjordText.L("njord_shop_saved_shut");
         }
 
         // ─────────────────────────────────────────────────────────────

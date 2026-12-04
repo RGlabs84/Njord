@@ -101,7 +101,8 @@ namespace Njord.Core
                 return null;
             }
 
-            trader.m_name = VendorName;
+            // A token, so her name follows the player's language; an admin's own Vendor_Name replaces it in every language.
+            trader.m_name = "$njord_harbourmaster";
 
             // She keeps none of Haldor's trade. Her shop is Njord's own panel, which the
             // Trader.Interact patch opens instead of StoreGui - so an empty item list is
@@ -113,38 +114,15 @@ namespace Njord.Core
             trader.m_useItems = new List<Trader.TraderUseItem>();
             trader.m_randomTalkConditionals = new List<Trader.ConditionalDialog>();
 
-            trader.m_randomGreets = new List<string>
-            {
-                "Fair winds. You'll be wanting a keel under you.",
-                "Ah - another one washed up on my beach.",
-                "Come in off the water, then."
-            };
-
-            trader.m_randomGoodbye = new List<string>
-            {
-                "Mind the rocks.",
-                "Njord keep your keel dry.",
-                "Off with you, and don't sink her."
-            };
-
-            trader.m_randomTalk = new List<string>
-            {
-                "Every Viking wants a longship. Most of them want a raft and won't say so.",
-                "I've re-nailed more hulls than you've seen sunrises.",
-                "A boat is a hole in the water. Mine are better holes.",
-                "Name her before you sail her. She'll notice."
-            };
-
-            trader.m_randomStartTrade = new List<string>
-            {
-                "Timber's timber. Show me yours.",
-                "Let's see what you're carrying."
-            };
-
-            trader.m_randomBuy = new List<string> { "She's yours. Treat her kindly." };
-            trader.m_randomSell = new List<string> { "Aye." };
-            trader.m_randomGiveItemNo = new List<string> { "I've no use for that." };
-            trader.m_randomUseItemAlreadyRecieved = new List<string> { "You've had that from me already." };
+            // Tokens: Chat's NpcText localizes what she says, in the player's language (9L).
+            trader.m_randomGreets = new List<string> { "$njord_hm_greet1", "$njord_hm_greet2", "$njord_hm_greet3" };
+            trader.m_randomGoodbye = new List<string> { "$njord_hm_bye1", "$njord_hm_bye2", "$njord_hm_bye3" };
+            trader.m_randomTalk = new List<string> { "$njord_hm_talk1", "$njord_hm_talk2", "$njord_hm_talk3", "$njord_hm_talk4" };
+            trader.m_randomStartTrade = new List<string> { "$njord_hm_start1", "$njord_hm_start2" };
+            trader.m_randomBuy = new List<string> { "$njord_hm_buy" };
+            trader.m_randomSell = new List<string> { "$njord_hm_sell" };
+            trader.m_randomGiveItemNo = new List<string> { "$njord_hm_giveno" };
+            trader.m_randomUseItemAlreadyRecieved = new List<string> { "$njord_hm_already" };
 
             // Haldor's SnapToGround does not come with her.
             //
@@ -198,8 +176,8 @@ namespace Njord.Core
         {
             get
             {
-                string name = NjordConfig.Vendor_Name != null ? NjordConfig.Vendor_Name.Value : null;
-                return string.IsNullOrEmpty(name) ? "Harbourmaster" : name;
+                // Vendor_Name when an admin changed it, else "Harbourmaster" in the player's language (9L).
+                return NjordText.L("njord_harbourmaster");
             }
         }
 

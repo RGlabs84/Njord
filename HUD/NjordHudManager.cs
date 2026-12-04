@@ -94,6 +94,10 @@ namespace Njord.HUD
 
             CreateStylesIfNeeded();
 
+            // Menus schema v2: kept on the screen, so a spot saved at a bigger resolution comes back.
+            _hudRect.x = Mathf.Clamp(_hudRect.x, 0f, Mathf.Max(0f, Screen.width - _hudRect.width));
+            _hudRect.y = Mathf.Clamp(_hudRect.y, 0f, Mathf.Max(0f, Screen.height - _hudRect.height));
+
             // Background panel
             GUI.color = _bgColor;
             GUI.Box(_hudRect, GUIContent.none);
@@ -103,7 +107,7 @@ namespace Njord.HUD
             GUILayout.BeginVertical();
 
             // Header
-            GUILayout.Label("⚓ NJORD READOUT ⚓", _headerStyle);
+            GUILayout.Label(NjordText.L("njord_hud_title"), _headerStyle);
             GUILayout.Space(4f);
 
             // Vessel
@@ -113,18 +117,18 @@ namespace Njord.HUD
 
             if (!string.IsNullOrEmpty(givenName))
             {
-                GUILayout.Label($"Vessel: {givenName}{tierSuffix}", _headerNameStyle);
-                GUILayout.Label($"Hull:   {NjordShipyard.DisplayName(Njord_Telemetry.VesselName)}", _smallLabelStyle);
+                GUILayout.Label(NjordText.L("njord_hud_vessel", givenName + tierSuffix), _headerNameStyle);
+                GUILayout.Label(NjordText.L("njord_hud_hull", NjordShipyard.DisplayName(Njord_Telemetry.VesselName)), _smallLabelStyle);
             }
             else
             {
-                GUILayout.Label($"Vessel: {NjordShipyard.DisplayName(Njord_Telemetry.VesselName)}{tierSuffix}", _labelStyle);
-                GUILayout.Label("Hull:   unnamed  (Alt + Use at the helm to christen)", _smallLabelStyle);
+                GUILayout.Label(NjordText.L("njord_hud_vessel", NjordShipyard.DisplayName(Njord_Telemetry.VesselName) + tierSuffix), _labelStyle);
+                GUILayout.Label(NjordText.L("njord_hud_unnamed"), _smallLabelStyle);
             }
 
-            string status =
-                $"Status: {(Njord_Telemetry.IsFloating ? "Floating ✓" : "Not Floating ✗")}   " +
-                $"Steering Gate: {(Njord_Telemetry.GateReady ? "Open ✓" : "Closed ✗")}";
+            string status = NjordText.L("njord_hud_status",
+                NjordText.L(Njord_Telemetry.IsFloating ? "njord_hud_floating" : "njord_hud_not_floating"),
+                NjordText.L(Njord_Telemetry.GateReady ? "njord_hud_gate_open" : "njord_hud_gate_closed"));
             GUILayout.Label(status, _smallLabelStyle);
 
             GUILayout.Space(4f);
@@ -132,29 +136,29 @@ namespace Njord.HUD
             // ─────────────────────────────────────────────────────────
             // WATERLINE
             // ─────────────────────────────────────────────────────────
-            GUILayout.Label("── Waterline ─────────────────────────────", _sectionStyle);
+            GUILayout.Label(Section("njord_hud_sec_waterline"), _sectionStyle);
 
             string wl = Njord_Telemetry.WaterError ? "—" : Njord_Telemetry.WaterLevel.ToString("F2");
             string by = Njord_Telemetry.WaterError ? "—" : Njord_Telemetry.BoatY.ToString("F2");
             string dp = Njord_Telemetry.DepthError ? "—" : Njord_Telemetry.Depth.ToString("F3");
 
-            GUILayout.Label($"Water Level:   {wl}", _labelStyle);
-            GUILayout.Label($"Boat Y:        {by}", _labelStyle);
-            GUILayout.Label($"Depth:         {dp}   (Disable: {Njord_Telemetry.DisableLevel:F3})", _labelStyle);
-            GUILayout.Label($"Readiness:     {Njord_Telemetry.ReadinessTimer:F2} / {Njord_Telemetry.ReadinessMax:F2}", _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_water_level", wl), _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_boat_y", by), _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_depth", dp, Njord_Telemetry.DisableLevel.ToString("F3")), _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_readiness", Njord_Telemetry.ReadinessTimer.ToString("F2"), Njord_Telemetry.ReadinessMax.ToString("F2")), _labelStyle);
 
             GUILayout.Space(4f);
 
             // ─────────────────────────────────────────────────────────
             // HULL INTEGRITY
             // ─────────────────────────────────────────────────────────
-            GUILayout.Label("── Hull Integrity ───────────────────────", _sectionStyle);
+            GUILayout.Label(Section("njord_hud_sec_hull"), _sectionStyle);
 
             float hpCurrent = Njord_Telemetry.HPCurrent;
             float hpMax = Mathf.Max(Njord_Telemetry.HPMax, 1f);
             float hpPercent = Mathf.Clamp01(hpCurrent / hpMax);
 
-            GUILayout.Label($"HP: {hpCurrent:F0} / {hpMax:F0}  ({hpPercent * 100f:F1}%)", _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_hp", hpCurrent.ToString("F0"), hpMax.ToString("F0"), (hpPercent * 100f).ToString("F1")), _labelStyle);
 
             Rect lastRect = GUILayoutUtility.GetLastRect();
             float barWidth = WIDTH - 20f;
@@ -171,19 +175,19 @@ namespace Njord.HUD
             // ─────────────────────────────────────────────────────────
             // STEERING
             // ─────────────────────────────────────────────────────────
-            GUILayout.Label("── Steering ─────────────────────────────", _sectionStyle);
+            GUILayout.Label(Section("njord_hud_sec_steering"), _sectionStyle);
 
             string rv = Njord_Telemetry.RudderError ? "—" : Njord_Telemetry.RudderVanilla.ToString("F2");
             string rn = Njord_Telemetry.RudderError ? "—" : Njord_Telemetry.RudderNjord.ToString("F2");
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"Vanilla: {rv}", _labelStyle, GUILayout.Width(150f));
-            GUILayout.Label($"Njord: {rn}", _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_rudder_vanilla", rv), _labelStyle, GUILayout.Width(150f));
+            GUILayout.Label(NjordText.L("njord_hud_rudder_njord", rn), _labelStyle);
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"Mult: {Njord_Telemetry.SteeringMultiplier:F2}x", _labelStyle, GUILayout.Width(150f));
-            GUILayout.Label($"Gain: {Njord_Telemetry.SteeringGainPerSecond:+0.00;-0.00;0.00}", _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_mult", Njord_Telemetry.SteeringMultiplier.ToString("F2")), _labelStyle, GUILayout.Width(150f));
+            GUILayout.Label(NjordText.L("njord_hud_gain", Njord_Telemetry.SteeringGainPerSecond.ToString("+0.00;-0.00;0.00")), _labelStyle);
             GUILayout.EndHorizontal();
 
             GUILayout.Space(4f);
@@ -191,38 +195,49 @@ namespace Njord.HUD
             // ─────────────────────────────────────────────────────────
             // SPEED
             // ─────────────────────────────────────────────────────────
-            GUILayout.Label("── Speed ────────────────────────────────", _sectionStyle);
+            GUILayout.Label(Section("njord_hud_sec_speed"), _sectionStyle);
 
             string nj = Njord_Telemetry.SpeedError ? "—" : Njord_Telemetry.NjordSpeedCurr.ToString("F1");
             string mo = Njord_Telemetry.SpeedError ? "—" : Njord_Telemetry.MortalSpeedCurr.ToString("F1");
             string gi = Njord_Telemetry.SpeedError ? "—" : (Njord_Telemetry.NjordSpeedCurr - Njord_Telemetry.MortalSpeedCurr).ToString("0.0");
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"Njord: {nj} m/s", _labelStyle, GUILayout.Width(150f));
-            GUILayout.Label($"Mortal: {mo} m/s", _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_speed_njord", nj), _labelStyle, GUILayout.Width(150f));
+            GUILayout.Label(NjordText.L("njord_hud_speed_mortal", mo), _labelStyle);
             GUILayout.EndHorizontal();
 
-            GUILayout.Label($"Gift of the Deep: {gi} m/s", _labelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_gift", gi), _labelStyle);
 
             GUILayout.Space(4f);
 
             // ─────────────────────────────────────────────────────────
             // WIND
             // ─────────────────────────────────────────────────────────
-            GUILayout.Label("── Wind ─────────────────────────────────", _sectionStyle);
-            GUILayout.Label($"UI Blend:        {Njord_Telemetry.WindUIBlend:F2}", _labelStyle);
+            GUILayout.Label(Section("njord_hud_sec_wind"), _sectionStyle);
+            GUILayout.Label(NjordText.L("njord_hud_ui_blend", Njord_Telemetry.WindUIBlend.ToString("F2")), _labelStyle);
             GUILayout.Label(
-                $"UI Color:        ({Njord_Telemetry.WindUIColor.r:F2}, {Njord_Telemetry.WindUIColor.g:F2}, {Njord_Telemetry.WindUIColor.b:F2})",
+                NjordText.L("njord_hud_ui_color", Njord_Telemetry.WindUIColor.r.ToString("F2"), Njord_Telemetry.WindUIColor.g.ToString("F2"), Njord_Telemetry.WindUIColor.b.ToString("F2")),
                 _labelStyle
             );
 
             GUILayout.Space(6f);
-            GUILayout.Label("Press F7 to toggle HUD (drag anywhere to move)", _smallLabelStyle);
+            GUILayout.Label(NjordText.L("njord_hud_footer"), _smallLabelStyle);
 
             GUILayout.EndVertical();
             GUILayout.EndArea();
 
             HandleDragging();
+        }
+
+        /// <summary>"── Waterline ─────": the rule is drawn to the same length whatever the word's length in the player's language.</summary>
+        private static string Section(string key)
+        {
+            string word = NjordText.L(key);
+            string head = "── " + word + " ";
+            // Measured, not counted: CJK words are twice as wide and the rule wrapped onto a second line (2026-12-04 shots).
+            float room = WIDTH - 24f - _sectionStyle.CalcSize(new GUIContent(head)).x;
+            float dash = Mathf.Max(1f, _sectionStyle.CalcSize(new GUIContent("─")).x);
+            return head + new string('─', Mathf.Clamp(Mathf.FloorToInt(room / dash), 3, 60));
         }
 
         // ─────────────────────────────────────────────────────────────

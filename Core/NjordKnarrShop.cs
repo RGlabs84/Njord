@@ -58,18 +58,18 @@ namespace Njord.Core
             {
                 switch (reason)
                 {
-                    case Closed: return "Her shop is shut.";
-                    case Sailing: return "She is under way; wait until she is moored.";
-                    case InUse: return "Her hold is open; try again in a moment.";
-                    case Duplicate: return "That deal was already made.";
-                    case NotForSale: return "That is not for sale.";
-                    case PriceChanged: return $"The price changed to {price} coins. Confirm again to buy at that price.";
-                    case SoldOut: return "There is not that much left in her hold.";
-                    case CoinsShort: return "You do not have the coins.";
-                    case HoldFull: return "Her hold has no room for the coins.";
-                    case OwnBoat: return "You cannot buy from your own Knarr.";
-                    case OwedFull: return "Too many deals on her are still uncollected; collect yours first.";
-                    default: return "The deal could not be made.";
+                    case Closed: return NjordText.L("njord_shop_r_closed");
+                    case Sailing: return NjordText.L("njord_shop_r_sailing");
+                    case InUse: return NjordText.L("njord_shop_r_in_use");
+                    case Duplicate: return NjordText.L("njord_shop_r_duplicate");
+                    case NotForSale: return NjordText.L("njord_shop_r_not_for_sale");
+                    case PriceChanged: return NjordText.L("njord_shop_r_price_changed", price);
+                    case SoldOut: return NjordText.L("njord_shop_r_sold_out");
+                    case CoinsShort: return NjordText.L("njord_shop_r_coins_short");
+                    case HoldFull: return NjordText.L("njord_shop_r_hold_full");
+                    case OwnBoat: return NjordText.L("njord_shop_r_own_boat");
+                    case OwedFull: return NjordText.L("njord_shop_r_owed_full");
+                    default: return NjordText.L("njord_shop_r_failed");
                 }
             }
         }

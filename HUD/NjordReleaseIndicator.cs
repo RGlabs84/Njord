@@ -36,7 +36,7 @@ namespace Njord.HUD
             float x = 40f;
             float y = Screen.height - 220f;
 
-            GUI.Label(new Rect(x, y, 400f, 40f), "Release [E] to leave helm", labelStyle);
+            GUI.Label(new Rect(x, y, 400f, 40f), NjordText.L("njord_hud_release"), labelStyle);
         }
     }
 }

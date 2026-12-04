@@ -52,7 +52,7 @@ namespace Njord.Patches
     public static class Njord_Localization_SetupLanguage_Knarr
     {
         [HarmonyPostfix]
-        public static void Postfix(Localization __instance) => NjordKnarr.AddWords(__instance);
+        public static void Postfix(Localization __instance, string language) => NjordKnarr.AddWords(__instance, language);
     }
 
     /// <summary>The hold's size from the synced config, before Container.Awake builds the inventory.</summary>
@@ -80,13 +80,13 @@ namespace Njord.Patches
             long me = NjordKnarrClient.LocalId;
             string what;
             if (NjordKnarrShop.IsBuilder(ship, me))
-                what = NjordKnarrShop.IsOpen(ship) ? "her shop (open)" : "set up her shop";
+                what = NjordText.L(NjordKnarrShop.IsOpen(ship) ? "njord_hover_shop_open" : "njord_hover_shop_setup");
             else if (NjordKnarrShop.IsOpen(ship))
-                what = "browse her wares";
+                what = NjordText.L("njord_hover_browse");
             else
                 return;
 
-            try { __result += Localization.instance.Localize("\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] " + what); }
+            try { __result += Localization.instance.Localize("\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ") + what; }
             catch { }
         }
     }
@@ -114,7 +114,7 @@ namespace Njord.Patches
             // While her shop is open, her hold is her builder's: prices on a public hold mean nothing.
             if (open && !builder)
             {
-                character.Message(MessageHud.MessageType.Center, Localization.instance.Localize("Her hold is her trader's while the shop is open: [$KEY_AltPlace + $KEY_Use] to browse her wares."));
+                character.Message(MessageHud.MessageType.Center, NjordText.L("njord_hover_hold_locked", Localization.instance.Localize("[$KEY_AltPlace + $KEY_Use]")));
                 __result = true;
                 return false;
             }
@@ -159,8 +159,8 @@ namespace Njord.Patches
 
             try
             {
-                __result += Localization.instance.Localize(
-                    $"\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] sell the Knarr's trade goods ({crates} crate{(crates == 1 ? "" : "s")}, {coins} coins)");
+                __result += Localization.instance.Localize("\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] ")
+                          + NjordText.Count("njord_hover_sell", crates, coins, NjordText.L("njord_knarr"));
             }
             catch { }
         }

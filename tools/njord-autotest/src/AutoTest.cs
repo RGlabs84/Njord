@@ -33,6 +33,7 @@ namespace NjordAutoTest
         static float timeoutSeconds = 1800f;
         static DateTime startedUtc;
         static Coroutine mainRoutine;
+        static string saveDir, saveRefusal;
 
         const string WorldName = "NjordAutoTest";
         const string WorldSeed = "SailTest01";
@@ -54,6 +55,19 @@ namespace NjordAutoTest
             Directory.CreateDirectory(Img);
             if (float.TryParse(Environment.GetEnvironmentVariable("NJ_AUTOTEST_TIMEOUT") ?? "", NumberStyles.Float, IC, out float t) && t > 60f)
                 timeoutSeconds = t;
+
+            // Windows (no fake HOME, run-autotest.ps1): every character and world this run makes goes to the run's own save
+            // folder, never the owner's AppData\LocalLow\IronGate. Utils.SetSaveDataPath is what the dedicated server's
+            // -savedir calls; the client never parses -savedir, so the driver sets it. Refuse if it is unset on Windows.
+            // (DvergrAllies' driver, 2026-12-03.)
+            saveDir = Environment.GetEnvironmentVariable("NJ_AUTOTEST_SAVEDIR");
+            if (!string.IsNullOrEmpty(saveDir))
+            {
+                Directory.CreateDirectory(saveDir);
+                Utils.SetSaveDataPath(saveDir);
+            }
+            else if (Application.platform == RuntimePlatform.WindowsPlayer)
+                saveRefusal = "NJ_AUTOTEST_SAVEDIR is not set: on Windows the run would write the owner's real Valheim saves";
 
             ErrorWatch.Install();
             H = new Harmony("ravenironstudios.njordautotest");
@@ -265,6 +279,12 @@ namespace NjordAutoTest
             }
             StartCoroutine(Mute());
             yield return new WaitForSecondsRealtime(4f);
+            if (saveRefusal != null)
+            {
+                Result("FAIL", "safety", saveRefusal);
+                yield return Quit("safety refusal");
+                yield break;
+            }
 
             yield return RunPhase("A", "boot", PhaseA);
             if (!string.IsNullOrEmpty(MpTarget))
@@ -287,6 +307,8 @@ namespace NjordAutoTest
                 ("R", "a trade run: buy crates, sell them out of the hold at a trader, price by distance", PhaseR),
                 ("M", "the floating shop: prices, a deal, price changed, repeat nonce, not moored, own boat, locked hold", PhaseM),
                 ("V", "a Trailership already in a world loads as the Knarr; Knarr_Name renames her", PhaseV),
+                ("U", "menus schema v2 (2.1.2): centred, remembered, kept on screen, input gate, vanilla menu closes it, one window at a time", PhaseU),
+                ("L", "9L (2.1.2): every word in ten languages, a server's English answer, overrides, fallback, the Shipwright window", PhaseL),
             };
             // NJ_AUTOTEST_ONLY=GI (phase letters) runs only those phases after A and W.
             string only = Environment.GetEnvironmentVariable("NJ_AUTOTEST_ONLY");

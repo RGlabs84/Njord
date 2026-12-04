@@ -42,14 +42,6 @@ namespace Njord.Core
 
         public static float SellRadius => NjordConfig.Trade_SellRadius != null ? NjordConfig.Trade_SellRadius.Value : 40f;
 
-        public static IEnumerable<KeyValuePair<string, string>> Words()
-        {
-            yield return new KeyValuePair<string, string>(GoodsToken, "Trade goods");
-            yield return new KeyValuePair<string, string>(GoodsDescriptionToken,
-                "A crate of the Harbourmaster's wares. Too heavy and too precious for a portal: carry it in a Knarr's hold to a far trader, " +
-                "who pays more the further it has come.");
-        }
-
         public static bool IsGoods(ItemDrop.ItemData item) =>
             item != null && item.m_dropPrefab != null && item.m_dropPrefab.name == GoodsPrefabName;
 
@@ -241,14 +233,14 @@ namespace Njord.Core
             message = "";
             if (player == null || _prefab == null || !Enabled)
             {
-                message = "The Harbourmaster has no trade goods today.";
+                message = NjordText.L("njord_trade_none");
                 return false;
             }
 
             int cost = GoodsPrice * count;
             if (Coins(player) < cost)
             {
-                message = $"{count} crate{(count == 1 ? "" : "s")} cost {cost} coins; you have {Coins(player)}.";
+                message = NjordText.Count("njord_trade_short", count, cost, Coins(player));
                 return false;
             }
 
@@ -266,9 +258,9 @@ namespace Njord.Core
                 }
             }
 
-            message = $"Bought {count} crate{(count == 1 ? "" : "s")} of trade goods for {cost} coins." +
-                      (dropped > 0 ? $" {dropped} would not fit and {(dropped == 1 ? "is" : "are")} at your feet." : "") +
-                      " Ship them far in a Knarr's hold.";
+            message = NjordText.Count("njord_trade_bought", count, cost) +
+                      (dropped > 0 ? " " + NjordText.Count("njord_trade_dropped", dropped) : "") +
+                      " " + NjordText.L("njord_trade_ship_far", NjordText.L("njord_knarr"));
             return true;
         }
 
@@ -338,26 +330,26 @@ namespace Njord.Core
             coins = 0;
             why = "";
 
-            if (!Enabled) { why = "Trade runs are turned off on this server."; return false; }
+            if (!Enabled) { why = NjordText.En("njord_wire_sell_off"); return false; }
 
             Container container = ship != null ? ship.GetComponentInChildren<Container>() : null;
             Inventory hold = container != null ? container.GetInventory() : null;
-            if (hold == null) { why = "She has no hold."; return false; }
+            if (hold == null) { why = NjordText.En("njord_wire_sell_no_hold"); return false; }
 
             if (Vector3.Distance(ship.transform.position, traderAt) > SellRadius + 2f)
             {
-                why = $"Moor her within {SellRadius:0} m of the trader.";
+                why = NjordText.En("njord_wire_sell_moor", SellRadius.ToString("0", CultureInfo.InvariantCulture));
                 return false;
             }
 
-            if (!NjordKnarrShop.IsMoored(ship)) { why = "She has to be moored, not sailing."; return false; }
-            if (container.IsInUse()) { why = "Someone has her hold open."; return false; }
+            if (!NjordKnarrShop.IsMoored(ship)) { why = NjordText.En("njord_wire_sell_sailing"); return false; }
+            if (container.IsInUse()) { why = NjordText.En("njord_wire_sell_in_use"); return false; }
 
             GameObject coinPrefab = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab("Coins") : null;
-            if (coinPrefab == null) { why = "There are no coins in this world."; return false; }
+            if (coinPrefab == null) { why = NjordText.En("njord_wire_sell_no_coins"); return false; }
 
             List<ItemDrop.ItemData> crates = hold.GetAllItems().Where(IsGoods).ToList();
-            if (crates.Count == 0) { why = "There are no trade goods in her hold."; return false; }
+            if (crates.Count == 0) { why = NjordText.En("njord_wire_sell_no_goods"); return false; }
 
             foreach (ItemDrop.ItemData crate in crates)
             {

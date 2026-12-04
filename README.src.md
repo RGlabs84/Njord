@@ -26,9 +26,20 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 
 ---
 
-{{rune ᛞ | NEW IN {{version}} | AUTO BOAT REPAIR, AND THE KNARR | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | NJORD SPEAKS YOUR LANGUAGE | 8b1e1e}}
 
-**Auto boat repair (off out of the box).** Turn on {{key BoatRepair_Enable}} and the server brings every damaged boat back to full health every {{key BoatRepair_Interval}} seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
+| You | It |
+|---|---|
+| **play in German, French, Spanish, Portuguese (BR), Russian, Polish, Chinese, Korean or Japanese** | every Njord word follows your game language: the Harbourmaster's shop and what she says, the Knarr's shop, the readout, the hover text, the messages |
+| **play in English, or any other language** | nothing changes: English, as before |
+| **want a word different** | fix it yourself, or add your own language, with no rebuild (see the Toolbox) |
+| **open a shop** (the Harbourmaster's, or a Knarr's) | the window **drags by any empty part** and opens there next time, stays on your screen, scrolls on a small one, has a **Close** button and tips on its tabs, and steps aside when your inventory or the menu opens |
+
+🔹 **Machine translated.** The nine languages are machine translations until a native speaker corrects them. Setting names in the config file, console commands and the log stay English. Ship names are names: a free hull is still "*name*'s Pride" for everyone.
+
+🔹 **Mixed versions:** {{version}} changes no synced setting and no network message, so a 2.1.0 or 2.1.1 player still joins a {{version}} server, and the other way round. A player on an older Njord simply sees English; the server's answers (a refused free hull, a refused sale) reach a {{version}} player in their own language either way.
+
+**From 2.1.1: auto boat repair (off out of the box).** Turn on {{key BoatRepair_Enable}} and the server brings every damaged boat back to full health every {{key BoatRepair_Interval}} seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
 
 **From 2.1.0: Valheim ships a merchant ship it never finished, the Trailership. Njord finishes her as the Knarr.**
 
@@ -39,9 +50,7 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | **Alt + Use on her hold**, as her builder | price anything in it and open shop. Other players buy while she is moored |
 | **Carry trade goods** from a Harbourmaster | moor within {{gen set_Trade_SellRadius}} m of Haldor, Hildir, the Bog Witch or a Harbourmaster and **Alt + Use** on them sells the lot: every kilometre carried adds {{gen pct_Trade_PerKm}} of the price, up to {{gen set_Trade_CapMultiplier}}× |
 
-⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). {{version}} itself only changes the server: a 2.1.0 player can join a {{version}} server.
-
-🔹 **Also fixed:** the Njord readout no longer stays on screen after your boat is destroyed, and `njord.harbour.forget` can no longer wipe every harbour site by accident — it now takes a range, a point or `all`.
+⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). Any 2.1 version plays with any other.
 
 ---
 
@@ -281,6 +290,13 @@ In `12 - Shipwright`, each vanilla hull has a `Vendor_Cost_` line (`Raft`, `Karv
 </details>
 
 <details>
+<summary>🛠️ <b>Fix a word, or add your language</b></summary>
+
+Njord writes `BepInEx/config/Njord/Translations/TEMPLATE-English.json` on first start. Copy the lines you want into `BepInEx/config/Njord/Translations/<Language>/anything.json` (the language as the game names it: `German`, `Portuguese_Brazilian`, `Swedish`...) and change the words; they win over the built-in ones, key by key, and a key you leave out stays as it was (English for a new language). Keep `$1`, `$2`, `$3`: they are the numbers and names put in. A broken file is skipped with a warning in the log, never an error. On a server, {{key Knarr_Name}} and {{key Vendor_Name}} still win when an admin changed them from `Knarr` and `Harbourmaster`.
+
+</details>
+
+<details>
 <summary>🧹 <b>Remove Njord cleanly</b></summary>
 
 Run `njord.harbour.remove all` first, standing where your players' harbours are, so no Harbourmaster is left in the save (it dismisses the ones loaded on your machine; one in a zone that is not loaded stays behind, harmless). Everything else Njord stores — ship names, refit stars, a Knarr's prices and owed goods — lives on the boats themselves and is simply ignored once the mod is gone. A Knarr goes back to vanilla's unfinished Trailership, and trade-goods crates disappear. Cargo rows from refits go with it, and so does whatever is in them.
@@ -295,7 +311,7 @@ Run `njord.harbour.remove all` first, standing where your players' harbours are,
 |---|---|---|
 | the HUD and where it sits · debug logs | every handling, wind, speed, wake, shop and refit setting (locked by default) · who has had a free hull · admin commands · the ship's-log files | the helm hand-over · the shipyard · ship names and stars · the Knarr, her shop and trade runs |
 
-> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **{{version}} is one that does**: the Knarr and her trade goods are new on the wire. Works in single player too, and is safe to add mid-playthrough.
+> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **2.1.0 was one that did** (the Knarr and her trade goods are new on the wire); {{version}} is not. Works in single player too, and is safe to add mid-playthrough.
 
 ---
 

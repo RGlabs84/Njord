@@ -609,35 +609,20 @@ namespace Njord.Core
         // WORDS
         // ─────────────────────────────────────────────────────────────
 
-        private static readonly AccessTools.FieldRef<Localization, Dictionary<string, string>> Translations =
-            AccessTools.FieldRefAccess<Localization, Dictionary<string, string>>("m_translations");
+        /// <summary>Njord's words (9L, Core/NjordLocalization.cs) in the language this Localization is showing. Kept under
+        /// its 2.1.0 name: the SetupLanguage postfix, the synced-name handlers and the autotest call it.</summary>
+        public static void AddWords(Localization loc) => AddWords(loc, null);
 
-        /// <summary>From a Localization.SetupLanguage postfix, and once at load. English only for now; a translator
-        /// can override every token with a Localization CSV.</summary>
-        public static void AddWords(Localization loc)
+        public static void AddWords(Localization loc, string language)
         {
             if (loc == null)
                 return;
 
             try
             {
-                var words = Translations(loc);
-                string name = NjordConfig.Knarr_Name != null && !string.IsNullOrWhiteSpace(NjordConfig.Knarr_Name.Value)
-                    ? NjordConfig.Knarr_Name.Value.Trim()
-                    : "Knarr";
-
-                words[NameToken] = name;
-                words[DescriptionToken] = "A broad-beamed merchant ship: slower than a longship, with a hold twice the size. " +
-                                          "Her builder can sell from the hold while she is moored, and trade goods carried far in her hold fetch a better price.";
-
-                foreach (var pair in NjordTrade.Words())
-                    words[pair.Key] = pair.Value;
-
-                // Localize keeps an LRU cache of what it has already translated: without a flush a renamed Knarr
-                // (a config edit, or the server's synced name arriving after the client set up its language) keeps
-                // the old name.
-                object cache = AccessTools.Field(typeof(Localization), "m_cache")?.GetValue(loc);
-                cache?.GetType().GetMethod("EvictAll")?.Invoke(cache, null);
+                if (string.IsNullOrEmpty(language))
+                    language = loc.GetSelectedLanguage();
+                NjordLocalization.Apply(loc, language);
             }
             catch (Exception e)
             {

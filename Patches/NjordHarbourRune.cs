@@ -102,8 +102,9 @@ namespace Njord.Patches
 
             try
             {
-                __result = Localization.instance.Localize(
-                    $"{NjordHarbourPrefab.VendorName}\n[<color=yellow><b>$KEY_Use</b></color>] the shipyard");
+                __result = NjordHarbourPrefab.VendorName
+                         + Localization.instance.Localize("\n[<color=yellow><b>$KEY_Use</b></color>] ")
+                         + NjordText.L("njord_hover_shipyard");
             }
             catch
             {

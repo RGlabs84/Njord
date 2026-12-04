@@ -123,7 +123,8 @@ def forge_readme(dist: pathlib.Path, check_badges: bool) -> bool:
     if not forge.exists():
         print(f"fold: no README forge at {forge}; not packed", file=sys.stderr)
         return False
-    cmd = [sys.executable, "-I", str(forge), str(src), str(dist / "README.md"),
+    # -X utf8: -I ignores PYTHONUTF8, and on Windows the forge's rune summary line dies on a cp1252 pipe (Let It Grow 0.5.0 fact).
+    cmd = [sys.executable, "-X", "utf8", "-I", str(forge), str(src), str(dist / "README.md"),
            "--manifest", str(dist / "manifest.json"), "--code-root", str(root)] + (["--check-badges"] if check_badges else [])
     if subprocess.run(cmd).returncode != 0:
         print("fold: the README did not forge; not packed", file=sys.stderr)
@@ -193,7 +194,11 @@ def main() -> int:
     if not pdb.exists():
         print(f"fold: no PDB beside {dll.name}; the package must ship one", file=sys.stderr)
         return 1
-    sys.path.insert(0, str(pathlib.Path.home() / "WubarrkCODING" / "libs-Tools"))
+    # The sibling libs-Tools (ValheimMods/libs-Tools on Windows), else LIBS_TOOLS, else the Linux box's ~/WubarrkCODING/libs-Tools.
+    for libs in (os.environ.get("LIBS_TOOLS"), dist.parent.parent / "libs-Tools", pathlib.Path.home() / "WubarrkCODING" / "libs-Tools"):
+        if libs and (pathlib.Path(libs) / "pdb_match.py").exists():
+            sys.path.insert(0, str(libs))
+            break
     import pdb_match
     ok, why = pdb_match.check(str(dll), str(pdb))
     print(f"fold: pdb_match: {why}")

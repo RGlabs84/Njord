@@ -169,7 +169,7 @@ namespace Njord.Core
 
                 if (ship == null)
                 {
-                    Tell("The hull could not be launched. Speak to the Harbourmaster again.");
+                    Tell(NjordText.L("njord_first_launch_failed"));
                     return;
                 }
 
@@ -177,7 +177,7 @@ namespace Njord.Core
                 // would inflate a public stat that means "boats you named".
                 NjordShipName.Set(ship, shipName, countChristening: false);
 
-                Tell($"{shipName} is yours. Fair winds.");
+                Tell(NjordText.L("njord_first_yours", shipName));
                 NjordDebug.Log($"[FirstBoat] {shipName} granted and launched at {berth}.");
             }
             catch (Exception e)
@@ -198,7 +198,7 @@ namespace Njord.Core
                 if (pkg.ReadInt() != WireVersion)
                     return;
 
-                Tell(pkg.ReadString());
+                Tell(NjordText.FromWire(pkg.ReadString()));   // English on the wire (9L trap 2)
             }
             catch { }
         }
@@ -263,13 +263,13 @@ namespace Njord.Core
 
                 if (!Enabled)
                 {
-                    Deny(sender, "This harbour gives nothing away.");
+                    Deny(sender, NjordText.En("njord_wire_first_off"));
                     return;
                 }
 
                 if (playerId == 0)
                 {
-                    Deny(sender, "The Harbourmaster does not know who you are.");
+                    Deny(sender, NjordText.En("njord_wire_first_who"));
                     return;
                 }
 
@@ -277,7 +277,7 @@ namespace Njord.Core
 
                 if (Granted.ContainsKey(playerId))
                 {
-                    Deny(sender, "You have had your hull from me. There is only the one.");
+                    Deny(sender, NjordText.En("njord_wire_first_had"));
                     return;
                 }
 
@@ -285,7 +285,7 @@ namespace Njord.Core
                 if (!NjordShipyard.IsHull(prefab))
                 {
                     NjordDebug.Warn($"[FirstBoat] Vendor_FirstBoat_Hull is \"{prefab}\", which is not a hull in this world. Nobody can be given one.");
-                    Deny(sender, "The Harbourmaster has nothing on the slipway.");
+                    Deny(sender, NjordText.En("njord_wire_first_nothing"));
                     return;
                 }
 
@@ -293,7 +293,7 @@ namespace Njord.Core
                 {
                     if (!NjordHarbour.IsPlaced)
                     {
-                        Deny(sender, "This harbour has no slipway yet.");
+                        Deny(sender, NjordText.En("njord_wire_first_no_slipway"));
                         return;
                     }
 

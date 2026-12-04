@@ -36,6 +36,8 @@ namespace Njord
         public static ConfigEntry<float> HudPositionX;
         public static ConfigEntry<float> HudPositionY;
         public static ConfigEntry<bool>  HudEnabledByUser;
+        // Menus schema v2 (HUD/NjordWindow.cs): where each window was last dragged to, -1 = centred. Local, never synced.
+        public static ConfigEntry<float> ShipwrightWindowX, ShipwrightWindowY, KnarrShopWindowX, KnarrShopWindowY;
 
         public static bool OdinShipDetected { get; private set; } = false;
         public static bool OdinShipPlusDetected { get; private set; } = false;
@@ -69,11 +71,16 @@ namespace Njord
             // Bind config
             NjordConfig.Bind();
 
-            // The Knarr's words, for a Localization that is already up; later languages get them from the
-            // SetupLanguage postfix.
+            // 9L: Njord's words in every language (Core/NjordLocalization.cs). The files are read once here; a Localization
+            // that is already up gets the words now, every later language from the SetupLanguage postfix.
+            NjordLocalization.Setup();
             try { if (Localization.instance != null) NjordKnarr.AddWords(Localization.instance); } catch { }
-            // A renamed Knarr (config edit, or the server's synced value arriving after login) is renamed at once.
+            // A renamed Knarr or Harbourmaster (config edit, or the server's synced value arriving after login) is renamed at once.
             NjordConfig.Knarr_Name.SourceConfig.SettingChanged += (_, __) =>
+            {
+                try { if (Localization.instance != null) NjordKnarr.AddWords(Localization.instance); } catch { }
+            };
+            NjordConfig.Vendor_Name.SourceConfig.SettingChanged += (_, __) =>
             {
                 try { if (Localization.instance != null) NjordKnarr.AddWords(Localization.instance); } catch { }
             };
@@ -81,6 +88,10 @@ namespace Njord
             HudPositionX     = Config.Bind("HUD", "HudPositionX", 40f,  "Njord HUD X position.");
             HudPositionY     = Config.Bind("HUD", "HudPositionY", 200f, "Njord HUD Y position.");
             HudEnabledByUser = Config.Bind("HUD", "HudEnabled", true,   "If false, Njord HUD is hidden (F7 toggles).");
+            ShipwrightWindowX = Config.Bind("Windows", "Shipwright X", -1f, "Where the Harbourmaster's shop opens (left edge, pixels). Drag the window by any empty part to set it; -1 = centred.");
+            ShipwrightWindowY = Config.Bind("Windows", "Shipwright Y", -1f, "Where the Harbourmaster's shop opens (top edge, pixels). -1 = centred.");
+            KnarrShopWindowX  = Config.Bind("Windows", "Knarr Shop X", -1f, "Where a Knarr's shop opens (left edge, pixels). Drag the window by any empty part to set it; -1 = centred.");
+            KnarrShopWindowY  = Config.Bind("Windows", "Knarr Shop Y", -1f, "Where a Knarr's shop opens (top edge, pixels). -1 = centred.");
             // Harmony patches
             Harmony = new Harmony("wubarrk.njord");
             NjordPatchCaller.ApplyPatches();

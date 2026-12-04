@@ -69,9 +69,9 @@ namespace Njord.Core
                 return;
 
             if (sold > 0)
-                p.Message(MessageHud.MessageType.Center, $"Sold {sold} crate{(sold == 1 ? "" : "s")} of trade goods for {coins} coins. The coins are in her hold.");
+                p.Message(MessageHud.MessageType.Center, NjordText.Count("njord_trade_sold", sold, coins));
             else
-                p.Message(MessageHud.MessageType.Center, string.IsNullOrEmpty(why) ? "Nothing was sold." : why);
+                p.Message(MessageHud.MessageType.Center, string.IsNullOrEmpty(why) ? NjordText.L("njord_trade_nothing_sold") : NjordText.FromWire(why));
 
             NjordKnarrClient.LastSale = (sold, coins, why);
         }
@@ -244,11 +244,11 @@ namespace Njord.Core
                 Inbox.Add(a.Delivery.Id);
                 LastApplied = a.Delivery.Id;
                 net.Ack(a.Delivery.Id);
-                Player.m_localPlayer?.Message(MessageHud.MessageType.Center, $"Bought for {a.Delivery.Coins} coins.");
+                Player.m_localPlayer?.Message(MessageHud.MessageType.Center, NjordText.L("njord_shop_bought_for", a.Delivery.Coins));
             }
             else
             {
-                Player.m_localPlayer?.Message(MessageHud.MessageType.Center, $"The goods are waiting on her: {why} Collect them from her wares.");
+                Player.m_localPlayer?.Message(MessageHud.MessageType.Center, NjordText.L("njord_shop_waiting", why));
             }
         }
 
@@ -257,15 +257,15 @@ namespace Njord.Core
         {
             Player p = Player.m_localPlayer;
             Inventory inv = p != null ? p.GetInventory() : null;
-            if (inv == null) return "you are not in the world.";
-            if (inv.CountItems("$item_coins") < row.Coins) return $"you need {row.Coins} coins.";
+            if (inv == null) return NjordText.L("njord_shop_not_in_world");
+            if (inv.CountItems("$item_coins") < row.Coins) return NjordText.L("njord_shop_need_coins", row.Coins);
 
             // Room: try the goods in a copy of the pack, after the coins have gone.
             var trial = new Inventory("njord_trial", null, inv.GetWidth(), inv.GetHeight());
             foreach (var item in inv.GetAllItems()) trial.AddItem(item.Clone(), item.m_gridPos);
             trial.RemoveItem("$item_coins", row.Coins);
             foreach (var g in goods)
-                if (!trial.AddItem(g.Clone())) return "your pack is full.";
+                if (!trial.AddItem(g.Clone())) return NjordText.L("njord_shop_pack_full");
             return null;
         }
 
@@ -289,7 +289,7 @@ namespace Njord.Core
                     foreach (var a in added) inv.RemoveItem(a);
                     GameObject coins = ObjectDB.instance?.GetItemPrefab("Coins");
                     if (coins != null) inv.AddItem(coins, row.Coins);
-                    why = "your pack is full.";
+                    why = NjordText.L("njord_shop_pack_full");
                     return false;
                 }
                 added.Add(copy);

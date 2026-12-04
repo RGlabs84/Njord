@@ -19,7 +19,7 @@
          on every build, which is right for a release and ruinous for a test bed. Raise it
          only when an older client would actually get something wrong - a synced config
          entry renamed or retyped, or an RPC signature changed. -->
-    <NjordVersion>2.1.1</NjordVersion>
+    <NjordVersion>2.1.2</NjordVersion>
     <NjordSyncFloor>2.1.0</NjordSyncFloor>
     <Version>$(NjordVersion)</Version>
 
@@ -34,7 +34,8 @@
     <DebugType>portable</DebugType>
     <!-- The release ships the matching PDB (studio rule 2026-11-20, libs-Tools/pdb_match.py): paths are mapped so no
          home folder is baked into it, and SourceLink is off (it would add the home path and the git commit). -->
-    <PathMap>$(MSBuildProjectDirectory)=Njord</PathMap>
+    <!-- PathMap covers the project, ../libs-Tools and the NuGet root (2026-11-29: the PDB held /home/... paths of linked files) -->
+    <PathMap>$(MSBuildProjectDirectory)=Njord,$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../libs-Tools'))=libs-Tools,$(NuGetPackageRoot)=nuget/</PathMap>
     <EnableSourceLink>false</EnableSourceLink>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
 
@@ -119,6 +120,11 @@
          stay the same object. Same rule as ServerSync above: it lives in libs-Tools, and a
          per-project copy is how four windows drift into four looks. -->
     <Compile Include="..\libs-Tools\SharedUI\GiltFrameTheme.cs" />
+  </ItemGroup>
+
+  <!-- 9L (2.1.2): the built-in languages, embedded as Njord.Translations.<Language>.json (Core/NjordLocalization.cs). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Translations\**\njord.json" LogicalName="Njord.Translations.$([System.String]::Copy('%(RecursiveDir)').Replace('\','').Replace('/','')).json" />
   </ItemGroup>
 
   <!-- ─────────────────────────────────────────────────────────────

@@ -281,21 +281,21 @@ namespace Njord.Core
 
             if (player == null)
             {
-                message = "There is nobody here to sell to.";
+                message = NjordText.L("njord_yard_nobody");
                 return false;
             }
 
             NjordShipyardCosts.Cost cost = NjordShipyardCosts.ForHull(prefab);
             if (!cost.IsValid)
             {
-                message = $"{DisplayName(prefab)} is not for sale: {cost.Error}.";
+                message = NjordText.L("njord_yard_not_for_sale", DisplayName(prefab), cost.ErrorText);
                 return false;
             }
 
             Inventory inventory = player.GetInventory();
             if (!NjordShipyardCosts.CanAfford(inventory, cost))
             {
-                message = $"You cannot pay for a {DisplayName(prefab)}.";
+                message = NjordText.L("njord_yard_cannot_pay", DisplayName(prefab));
                 return false;
             }
 
@@ -306,13 +306,13 @@ namespace Njord.Core
             Ship ship = SpawnHull(prefab, berth, facing);
             if (ship == null)
             {
-                message = $"The {DisplayName(prefab)} could not be launched. Nothing was taken.";
+                message = NjordText.L("njord_yard_launch_failed", DisplayName(prefab));
                 return false;
             }
 
             if (!NjordShipyardCosts.Take(inventory, cost))
             {
-                message = "Your payment could not be taken.";
+                message = NjordText.L("njord_yard_payment_failed");
 
                 if (ZNetScene.instance != null)
                     ZNetScene.instance.Destroy(ship.gameObject);
@@ -320,7 +320,7 @@ namespace Njord.Core
                 return false;
             }
 
-            message = $"{DisplayName(prefab)} launched. She's yours.";
+            message = NjordText.L("njord_yard_launched", DisplayName(prefab));
             NjordDebug.Info($"[Shipwright] {player.GetPlayerName()} bought a {prefab} for {NjordShipyardCosts.Describe(cost)}.");
 
             return true;
@@ -380,34 +380,34 @@ namespace Njord.Core
 
             if (!NjordShipTier.UpgradesEnabled)
             {
-                message = "This harbour does not refit hulls.";
+                message = NjordText.L("njord_yard_no_refit");
                 return false;
             }
 
             if (player == null || ship == null)
             {
-                message = "Stand aboard the vessel you want refitted.";
+                message = NjordText.L("njord_yard_stand_aboard");
                 return false;
             }
 
             int current = NjordShipTier.Get(ship);
             if (current >= NjordShipTier.MaxTier)
             {
-                message = "She is already as good as this harbour can make her.";
+                message = NjordText.L("njord_yard_maxed");
                 return false;
             }
 
             NjordShipyardCosts.Cost cost = UpgradeCost(ship, out int targetTier);
             if (cost == null || !cost.IsValid)
             {
-                message = $"She cannot be refitted here: {(cost?.Error ?? "no price is set")}.";
+                message = NjordText.L("njord_yard_cannot_refit", cost?.ErrorText ?? NjordText.L("njord_cost_no_price"));
                 return false;
             }
 
             Inventory inventory = player.GetInventory();
             if (!NjordShipyardCosts.Take(inventory, cost))
             {
-                message = "You cannot pay for the refit.";
+                message = NjordText.L("njord_yard_cannot_pay_refit");
                 return false;
             }
 
@@ -415,8 +415,8 @@ namespace Njord.Core
 
             string name = NjordShipName.Get(ship);
             message = string.IsNullOrEmpty(name)
-                ? $"Refitted to {NjordShipTier.Stars(targetTier)}."
-                : $"{name} refitted to {NjordShipTier.Stars(targetTier)}.";
+                ? NjordText.L("njord_yard_refitted", NjordShipTier.Stars(targetTier))
+                : NjordText.L("njord_yard_refitted_named", name, NjordShipTier.Stars(targetTier));
 
             NjordDebug.Info($"[Shipwright] {player.GetPlayerName()} refitted a {ship.gameObject.name} to tier {targetTier}.");
             return true;

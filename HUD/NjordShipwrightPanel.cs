@@ -41,8 +41,6 @@ namespace Njord.HUD
 
         private static Trader _trader;
         private static Tab _tab = Tab.Hulls;
-        private static Vector2 _scroll;
-        private static Rect _rect;
 
         private static bool _stylesCreated;
         private static GUIStyle _titleStyle;
@@ -51,7 +49,6 @@ namespace Njord.HUD
         private static GUIStyle _hullStyle;
         private static GUIStyle _lineStyle;
         private static GUIStyle _dimStyle;
-        private static GUIStyle _messageStyle;
 
         private static readonly Color Background = new Color(0.03f, 0.05f, 0.08f, 0.94f);
         private static readonly Color Affordable = new Color(0.80f, 0.90f, 1f);
@@ -74,25 +71,30 @@ namespace Njord.HUD
         // OPEN / CLOSE
         // ─────────────────────────────────────────────────────────────
 
+        // Menus schema v2 (NjordWindow): dragged by any empty part, remembered in [Windows] Shipwright X / Y.
+        private static readonly NjordWindow Window =
+            new NjordWindow("Shipwright", Width, Height, () => Plugin.ShipwrightWindowX, () => Plugin.ShipwrightWindowY);
+
         public static void Open(Trader trader)
         {
+            if (NjordKnarrShopPanel.IsOpen)
+                NjordKnarrShopPanel.Close();   // one Njord window at a time
+
             _trader         = trader;
             _refitTarget    = null;
             _refitCheckedAt = -1f;
             _tab            = Tab.Hulls;
-            _scroll  = Vector2.zero;
             _message = null;
 
             NjordShipwrightMessage.Latest = null;
 
-            _rect = new Rect(
-                (Screen.width  - Width)  * 0.5f,
-                (Screen.height - Height) * 0.5f,
-                Width, Height);
+            Window.Open();
         }
 
         public static void Close()
         {
+            if (_trader != null)
+                Window.Closing();
             _trader  = null;
             _pending = null;
         }
@@ -117,7 +119,7 @@ namespace Njord.HUD
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (Input.GetKeyDown(KeyCode.Escape) || NjordWindow.VanillaMenuOpen())
             {
                 Close();
                 return;
@@ -146,39 +148,16 @@ namespace Njord.HUD
             // ornament, same title band. Shared from libs-Tools rather than reproduced here, so
             // the Harbourmaster's shop and the rest of the suite cannot drift apart - and so a
             // player who changes the frame style changes it everywhere at once.
-            GiltFrameTheme.DrawWindow(_rect, $"\u2693  {NjordHarbourPrefab.VendorName}  \u2693");
+            bool closeClicked = Window.Draw(NjordHarbourPrefab.VendorName,   // no anchor glyph: the frame font draws it as a box
+                () => { DrawTabs(); GUILayout.Space(8f); },
+                DrawTab,
+                _message);
 
-            Rect body = GiltFrameTheme.Body(_rect);
-            GUILayout.BeginArea(body);
-            GUILayout.BeginVertical();
-
-            DrawTabs();
-            GUILayout.Space(8f);
-
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
-
-            switch (_tab)
+            if (closeClicked)
             {
-                case Tab.Hulls:     DrawHulls();     break;
-                case Tab.Refit:     DrawRefit();     break;
-                case Tab.FirstBoat: DrawFirstBoat(); break;
-                case Tab.Trade:     DrawTrade();     break;
+                Close();
+                return;
             }
-
-            GUILayout.EndScrollView();
-
-            if (!string.IsNullOrEmpty(_message))
-            {
-                GUILayout.Space(4f);
-                GUILayout.Label(_message, _messageStyle);
-            }
-
-            GUILayout.EndVertical();
-            GUILayout.EndArea();
-
-            // Outside the body area, on the frame's own footer strip - the same place every
-            // other VikingOS window puts its dismissal hint.
-            GUI.Label(GiltFrameTheme.FooterLine(_rect), "Esc closes.", GiltFrameTheme.Footer);
 
             // Anything that changes what the panel contains runs AFTER the layout is
             // finished. Buying inside the loop would add or remove controls between Unity's
@@ -193,24 +172,38 @@ namespace Njord.HUD
             }
         }
 
+        private static void DrawTab()
+        {
+            switch (_tab)
+            {
+                case Tab.Hulls:     DrawHulls();     break;
+                case Tab.Refit:     DrawRefit();     break;
+                case Tab.FirstBoat: DrawFirstBoat(); break;
+                case Tab.Trade:     DrawTrade();     break;
+            }
+        }
+
         private static void DrawTabs()
         {
             GUILayout.BeginHorizontal();
 
-            if (GUILayout.Button("Hulls", _tab == Tab.Hulls ? _tabActiveStyle : _tabStyle))
+            if (TabButton(Tab.Hulls, "njord_sw_tab_hulls"))
                 _tab = Tab.Hulls;
 
-            if (NjordShipTier.UpgradesEnabled && GUILayout.Button("Refit", _tab == Tab.Refit ? _tabActiveStyle : _tabStyle))
+            if (NjordShipTier.UpgradesEnabled && TabButton(Tab.Refit, "njord_sw_tab_refit"))
                 _tab = Tab.Refit;
 
-            if (NjordFirstBoat.Enabled && GUILayout.Button("Your First Hull", _tab == Tab.FirstBoat ? _tabActiveStyle : _tabStyle))
+            if (NjordFirstBoat.Enabled && TabButton(Tab.FirstBoat, "njord_sw_tab_first"))
                 _tab = Tab.FirstBoat;
 
-            if (NjordTrade.Enabled && NjordTrade.Prefab != null && GUILayout.Button("Trade Goods", _tab == Tab.Trade ? _tabActiveStyle : _tabStyle))
+            if (NjordTrade.Enabled && NjordTrade.Prefab != null && TabButton(Tab.Trade, "njord_sw_tab_trade"))
                 _tab = Tab.Trade;
 
             GUILayout.EndHorizontal();
         }
+
+        private static bool TabButton(Tab tab, string key) =>
+            GUILayout.Button(new GUIContent(NjordText.L(key), NjordText.L(key + "_tip")), _tab == tab ? _tabActiveStyle : _tabStyle);
 
         // ─────────────────────────────────────────────────────────────
         // HULLS
@@ -226,7 +219,7 @@ namespace Njord.HUD
 
             if (hulls.Count == 0)
             {
-                GUILayout.Label("There is nothing on the slipway.", _dimStyle);
+                GUILayout.Label(NjordText.L("njord_sw_empty"), _dimStyle);
                 return;
             }
 
@@ -241,7 +234,7 @@ namespace Njord.HUD
 
                 if (!cost.IsValid)
                 {
-                    GUILayout.Label($"   Not for sale — {cost.Error}.", _dimStyle);
+                    GUILayout.Label("   " + NjordText.L("njord_sw_not_for_sale", cost.ErrorText), _dimStyle);
                     continue;
                 }
 
@@ -252,7 +245,7 @@ namespace Njord.HUD
 
                 GUI.enabled = affordable;
 
-                if (GUILayout.Button(affordable ? "Buy" : "Not enough", GUILayout.Width(140f)))
+                if (GUILayout.Button(NjordText.L(affordable ? "njord_ui_buy" : "njord_ui_not_enough"), GUILayout.Width(140f)))
                 {
                     string hull = prefab;
                     _pending = () => BuyHull(hull);
@@ -291,11 +284,11 @@ namespace Njord.HUD
             int price = NjordTrade.GoodsPrice;
             int coins = NjordTrade.Coins(player);
 
-            GUILayout.Label("Trade goods", _hullStyle);
-            GUILayout.Label($"   {price} coins a crate. You have {coins}.", _lineStyle);
-            GUILayout.Label("   Each crate weighs 40 and will not go through a portal. Carry them in a Knarr's hold", _dimStyle);
-            GUILayout.Label("   to a far trader: moored near him, he buys them out of her hold, and pays more the", _dimStyle);
-            GUILayout.Label("   further they came (next door, less than you paid).", _dimStyle);
+            GUILayout.Label(NjordText.L("njord_tradegoods"), _hullStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_trade_price", price, coins), _lineStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_trade_info1"), _dimStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_trade_info2"), _dimStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_trade_info3"), _dimStyle);
             GUILayout.Space(8f);
 
             GUILayout.BeginHorizontal();
@@ -303,7 +296,7 @@ namespace Njord.HUD
             foreach (int n in new[] { 1, 5, 10 })
             {
                 GUI.enabled = coins >= price * n;
-                if (GUILayout.Button($"Buy {n}  ({price * n} c)", GUILayout.Width(150f)))
+                if (GUILayout.Button(NjordText.L("njord_sw_trade_buy", n, price * n), GUILayout.Width(150f)))
                 {
                     int count = n;
                     Vector3 at = _trader.transform.position;
@@ -334,8 +327,8 @@ namespace Njord.HUD
 
             if (ship == null)
             {
-                GUILayout.Label("Bring her alongside.", _hullStyle);
-                GUILayout.Label("   Stand aboard the vessel you want refitted, or moor her here.", _dimStyle);
+                GUILayout.Label(NjordText.L("njord_sw_alongside"), _hullStyle);
+                GUILayout.Label("   " + NjordText.L("njord_sw_alongside_hint"), _dimStyle);
                 return;
             }
 
@@ -344,15 +337,15 @@ namespace Njord.HUD
             int tier     = NjordShipTier.Get(ship);
 
             GUILayout.Label(string.IsNullOrEmpty(given) ? hull : $"{given}  ({hull})", _hullStyle);
-            GUILayout.Label(aboard ? "   Aboard." : "   Moored alongside.", _dimStyle);
+            GUILayout.Label("   " + NjordText.L(aboard ? "njord_sw_aboard" : "njord_sw_moored"), _dimStyle);
 
             string stars = NjordShipTier.Stars(tier);
-            GUILayout.Label($"   Refit: {(stars.Length > 0 ? stars : "none")}", _lineStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_refit_stars", stars.Length > 0 ? stars : NjordText.L("njord_sw_refit_none")), _lineStyle);
 
             if (tier >= NjordShipTier.MaxTier)
             {
                 GUILayout.Space(6f);
-                GUILayout.Label("   She is as good as this harbour can make her.", _dimStyle);
+                GUILayout.Label("   " + NjordText.L("njord_sw_maxed"), _dimStyle);
                 return;
             }
 
@@ -360,7 +353,7 @@ namespace Njord.HUD
 
             if (cost == null || !cost.IsValid)
             {
-                GUILayout.Label($"   She cannot be refitted here — {(cost?.Error ?? "no price is set")}.", _dimStyle);
+                GUILayout.Label("   " + NjordText.L("njord_sw_cannot_refit", cost?.ErrorText ?? NjordText.L("njord_cost_no_price")), _dimStyle);
                 return;
             }
 
@@ -379,18 +372,18 @@ namespace Njord.HUD
 
             if (baseCap <= 0f)
             {
-                GUILayout.Label("   Top speed:  no cap on this hull — the refit will not raise one.", _lineStyle);
+                GUILayout.Label("   " + NjordText.L("njord_sw_top_speed_none"), _lineStyle);
             }
             else
             {
                 float currentCap = baseCap * NjordShipTier.StatsFor(tier).Speed;
                 float nextCap    = baseCap * stats.Speed;
 
-                GUILayout.Label($"   Top speed:  {currentCap:0.0} → {nextCap:0.0} m/s", _lineStyle);
+                GUILayout.Label("   " + NjordText.L("njord_sw_top_speed", currentCap.ToString("0.0"), nextCap.ToString("0.0")), _lineStyle);
             }
 
-            GUILayout.Label($"   Drive:      ×{stats.Accel:0.00}        Hull:  ×{stats.Health:0.00}" +
-                            (stats.Cargo > 0 ? $"        Cargo:  +{stats.Cargo} row{(stats.Cargo == 1 ? "" : "s")}" : ""), _lineStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_drive", stats.Accel.ToString("0.00"), stats.Health.ToString("0.00")) +
+                            (stats.Cargo > 0 ? "        " + NjordText.Count("njord_sw_cargo", stats.Cargo) : ""), _lineStyle);
             GUILayout.Space(4f);
 
             bool affordable = DrawCost(player.GetInventory(), cost);
@@ -400,7 +393,7 @@ namespace Njord.HUD
 
             GUI.enabled = affordable;
 
-            if (GUILayout.Button(affordable ? "Refit" : "Not enough", GUILayout.Width(140f)))
+            if (GUILayout.Button(NjordText.L(affordable ? "njord_sw_refit" : "njord_ui_not_enough"), GUILayout.Width(140f)))
             {
                 Ship target2 = ship;
                 _pending = () =>
@@ -479,12 +472,12 @@ namespace Njord.HUD
 
             string prefab = NjordConfig.Vendor_FirstBoat_Hull != null ? NjordConfig.Vendor_FirstBoat_Hull.Value : "Raft";
 
-            GUILayout.Label("Every Viking gets one keel from me.", _hullStyle);
+            GUILayout.Label(NjordText.L("njord_sw_first_title"), _hullStyle);
             GUILayout.Space(4f);
-            GUILayout.Label($"   A {NjordShipyard.DisplayName(prefab)}, free, once — and she'll carry your name.", _lineStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_first_offer", NjordShipyard.DisplayName(prefab)), _lineStyle);
             GUILayout.Label($"   \"{NjordFirstBoat.BuildShipName(player.GetPlayerName())}\"", _lineStyle);
             GUILayout.Space(4f);
-            GUILayout.Label("   Sink her and that is your own story to tell.", _dimStyle);
+            GUILayout.Label("   " + NjordText.L("njord_sw_first_sink"), _dimStyle);
             GUILayout.Space(8f);
 
             GUILayout.BeginHorizontal();
@@ -492,7 +485,7 @@ namespace Njord.HUD
 
             GUI.enabled = !NjordFirstBoat.RequestPending;
 
-            if (GUILayout.Button(NjordFirstBoat.RequestPending ? "Asking…" : "Claim her", GUILayout.Width(140f)))
+            if (GUILayout.Button(NjordText.L(NjordFirstBoat.RequestPending ? "njord_sw_asking" : "njord_sw_claim"), GUILayout.Width(140f)))
             {
                 Trader usedTrader = _trader;
                 _pending = () => NjordFirstBoat.Request(usedTrader);
@@ -522,7 +515,7 @@ namespace Njord.HUD
                 Color previous = GUI.color;
                 GUI.color = enough ? Affordable : Short;
 
-                GUILayout.Label($"      {line.Amount,5}  {line.Display}   (you have {have})", _lineStyle);
+                GUILayout.Label("      " + NjordText.L("njord_sw_cost_line", line.Amount.ToString().PadLeft(5), line.Display, have), _lineStyle);
 
                 GUI.color = previous;
             }
@@ -552,7 +545,6 @@ namespace Njord.HUD
             _hullStyle    = GiltFrameTheme.Header;
             _lineStyle    = GiltFrameTheme.Value;
             _dimStyle     = GiltFrameTheme.Note;
-            _messageStyle = GiltFrameTheme.Key;
         }
     }
 }

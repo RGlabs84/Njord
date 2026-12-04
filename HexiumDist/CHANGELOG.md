@@ -2,6 +2,20 @@
 
 ---
 
+## ⚓ v2.1.2 — Njord speaks your language, and its shop windows move
+> [!NOTE]
+> **No synced setting and no network message changed** (only two new local window settings). The ServerSync floor stays at `2.1.0`: 2.1.0, 2.1.1 and 2.1.2 players and servers mix freely. A player on an older Njord sees English.
+
+- **Nine languages** besides English, following the game's own language setting: German, French, Spanish, Portuguese (Brazil), Russian, Polish, Chinese (Simplified), Korean and Japanese. Everything a player reads is translated: the Harbourmaster's shop (all four tabs), her name and what she says, the Knarr's shop, the Njord readout (F7), the helm hint, hover text and every message. **Machine translations** until a native speaker corrects them.
+- **Fix a word, or add a language**, with no rebuild: Njord writes `BepInEx/config/Njord/Translations/TEMPLATE-English.json`; files in `BepInEx/config/Njord/Translations/<Language>/` win over the built-in words, key by key. A broken file is skipped with a warning.
+- The server's answers that travel as text (a refused free hull, a refused sale at a trader) are still sent in English, so older clients read them as before; a 2.1.2 client shows them in its own language.
+- **Shop windows, menus schema v2** (the same rules as Let It Grow's Scarecrow panel): the Harbourmaster's shop and a Knarr's shop **drag by any empty part** and open where you left them next time (new local section **Windows**: `Shipwright X/Y`, `Knarr Shop X/Y`, -1 = centred; saved once when you let go, never per frame). A spot off the screen is pulled back on; on a screen shorter than the window, its list scrolls while the tabs and the Close button stay put. New **Close** button, a footer saying Esc closes and how to move it, and tooltips on the Harbourmaster's tabs and on Collect. A window closes when the inventory, the menu or the map opens, and opening one Njord window closes the other. The F7 readout is also pulled back on screen if its saved spot is off it.
+- `Knarr_Name` and `Vendor_Name` still win in every language when an admin changed them from the defaults.
+- Unchanged and English on purpose: config setting names and descriptions (they are keys every server already uses), console commands, the log, and ship names (a free hull is still "*name*'s Pride").
+- Small wording fixes in English while every line got a key: "1 crate costs" (was "cost"), and the Harbourmaster's trade-goods line now names the Knarr by its configured name.
+
+---
+
 ## ⚓ v2.1.1 — Auto boat repair
 > [!NOTE]
 > **Only the server needs 2.1.1.** The ServerSync floor stays at `2.1.0`: a 2.1.0 player joins a 2.1.1 server as before.

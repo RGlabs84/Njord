@@ -3,7 +3,7 @@
 # ⚓ Njord
 
 ![ᛚ NJORD · MASTER OF THE SEA](https://img.shields.io/badge/NJORD-MASTER_OF_THE_SEA-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxM1YxTDggNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTFjYjg4IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
-![VERSION · 2.1.1](https://img.shields.io/badge/VERSION-2.1.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 2.1.2](https://img.shields.io/badge/VERSION-2.1.2-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![SERVER + CLIENTS · INSTALL ON BOTH](https://img.shields.io/badge/SERVER_%2B_CLIENTS-INSTALL_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | 🏁 **Top speed** | 🏗️ **1 free hull** | ⛵ **40 slots** | 🔒 **Synced** |
@@ -20,9 +20,20 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 
 ---
 
-![ᛞ NEW IN 2.1.1 · AUTO BOAT REPAIR, AND THE KNARR](https://img.shields.io/badge/NEW_IN_2.1.1-AUTO_BOAT_REPAIR%2C_AND_THE_KNARR-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 2.1.2 · NJORD SPEAKS YOUR LANGUAGE](https://img.shields.io/badge/NEW_IN_2.1.2-NJORD_SPEAKS_YOUR_LANGUAGE-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
-**Auto boat repair (off out of the box).** Turn on `BoatRepair_Enable` and the server brings every damaged boat back to full health every `BoatRepair_Interval` seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
+| You | It |
+|---|---|
+| **play in German, French, Spanish, Portuguese (BR), Russian, Polish, Chinese, Korean or Japanese** | every Njord word follows your game language: the Harbourmaster's shop and what she says, the Knarr's shop, the readout, the hover text, the messages |
+| **play in English, or any other language** | nothing changes: English, as before |
+| **want a word different** | fix it yourself, or add your own language, with no rebuild (see the Toolbox) |
+| **open a shop** (the Harbourmaster's, or a Knarr's) | the window **drags by any empty part** and opens there next time, stays on your screen, scrolls on a small one, has a **Close** button and tips on its tabs, and steps aside when your inventory or the menu opens |
+
+🔹 **Machine translated.** The nine languages are machine translations until a native speaker corrects them. Setting names in the config file, console commands and the log stay English. Ship names are names: a free hull is still "*name*'s Pride" for everyone.
+
+🔹 **Mixed versions:** 2.1.2 changes no synced setting and no network message, so a 2.1.0 or 2.1.1 player still joins a 2.1.2 server, and the other way round. A player on an older Njord simply sees English; the server's answers (a refused free hull, a refused sale) reach a 2.1.2 player in their own language either way.
+
+**From 2.1.1: auto boat repair (off out of the box).** Turn on `BoatRepair_Enable` and the server brings every damaged boat back to full health every `BoatRepair_Interval` seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
 
 **From 2.1.0: Valheim ships a merchant ship it never finished, the Trailership. Njord finishes her as the Knarr.**
 
@@ -33,9 +44,7 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | **Alt + Use on her hold**, as her builder | price anything in it and open shop. Other players buy while she is moored |
 | **Carry trade goods** from a Harbourmaster | moor within 40 m of Haldor, Hildir, the Bog Witch or a Harbourmaster and **Alt + Use** on them sells the lot: every kilometre carried adds 60% of the price, up to 4× |
 
-⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). 2.1.1 itself only changes the server: a 2.1.0 player can join a 2.1.1 server.
-
-🔹 **Also fixed:** the Njord readout no longer stays on screen after your boat is destroyed, and `njord.harbour.forget` can no longer wipe every harbour site by accident — it now takes a range, a point or `all`.
+⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). Any 2.1 version plays with any other.
 
 ---
 
@@ -292,6 +301,13 @@ In `12 - Shipwright`, each vanilla hull has a `Vendor_Cost_` line (`Raft`, `Karv
 </details>
 
 <details>
+<summary>🛠️ <b>Fix a word, or add your language</b></summary>
+
+Njord writes `BepInEx/config/Njord/Translations/TEMPLATE-English.json` on first start. Copy the lines you want into `BepInEx/config/Njord/Translations/<Language>/anything.json` (the language as the game names it: `German`, `Portuguese_Brazilian`, `Swedish`...) and change the words; they win over the built-in ones, key by key, and a key you leave out stays as it was (English for a new language). Keep `$1`, `$2`, `$3`: they are the numbers and names put in. A broken file is skipped with a warning in the log, never an error. On a server, `Knarr_Name` and `Vendor_Name` still win when an admin changed them from `Knarr` and `Harbourmaster`.
+
+</details>
+
+<details>
 <summary>🧹 <b>Remove Njord cleanly</b></summary>
 
 Run `njord.harbour.remove all` first, standing where your players' harbours are, so no Harbourmaster is left in the save (it dismisses the ones loaded on your machine; one in a zone that is not loaded stays behind, harmless). Everything else Njord stores — ship names, refit stars, a Knarr's prices and owed goods — lives on the boats themselves and is simply ignored once the mod is gone. A Knarr goes back to vanilla's unfinished Trailership, and trade-goods crates disappear. Cargo rows from refits go with it, and so does whatever is in them.
@@ -306,7 +322,7 @@ Run `njord.harbour.remove all` first, standing where your players' harbours are,
 |---|---|---|
 | the HUD and where it sits · debug logs | every handling, wind, speed, wake, shop and refit setting (locked by default) · who has had a free hull · admin commands · the ship's-log files | the helm hand-over · the shipyard · ship names and stars · the Knarr, her shop and trade runs |
 
-> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **2.1.1 is one that does**: the Knarr and her trade goods are new on the wire. Works in single player too, and is safe to add mid-playthrough.
+> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **2.1.0 was one that did** (the Knarr and her trade goods are new on the wire); 2.1.2 is not. Works in single player too, and is safe to add mid-playthrough.
 
 ---
 
@@ -356,6 +372,7 @@ Run `njord.harbour.remove all` first, standing where your players' harbours are,
 |---|---|---|
 | 10 – Debug | `Debug_Enable` (off) · `Debug_PhysicsWind` (off) · `Debug_AuthControl` (off) · `Debug_Shipwright` (off) | extra logging, for bug reports |
 | HUD | `HudPositionX` (40) · `HudPositionY` (200) · `HudEnabled` (on) | the HUD and where it sits; F7 and dragging set these for you |
+| Windows | `Shipwright X` (-1) · `Shipwright Y` (-1) · `Knarr Shop X` (-1) · `Knarr Shop Y` (-1) | where the Harbourmaster's shop and a Knarr's shop open (-1 = centred); dragging a window sets these for you |
 
 </details>
 

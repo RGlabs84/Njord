@@ -52,10 +52,24 @@ namespace Njord.Core
         {
             public readonly List<CostLine> Lines = new List<CostLine>();
 
-            /// <summary>Null when the cost is usable; otherwise why it is not.</summary>
+            /// <summary>Null when the cost is usable; otherwise why it is not, in English (the log).</summary>
             public string Error;
 
+            /// <summary>The same reason as a 9L key and its words, for the player (<see cref="ErrorText"/>).</summary>
+            public string ErrorKey;
+            public object[] ErrorWords;
+
             public bool IsValid => Error == null;
+
+            /// <summary>Why it cannot be bought, in the player's language.</summary>
+            public string ErrorText => Error == null ? null : ErrorKey != null ? NjordText.L(ErrorKey, ErrorWords) : Error;
+
+            public void Fail(string key, params object[] words)
+            {
+                ErrorKey = key;
+                ErrorWords = words;
+                Error = NjordText.En(key, words);
+            }
         }
 
         // Cleared with the world, because ObjectDB is rebuilt with it. The spec is cached
@@ -84,13 +98,13 @@ namespace Njord.Core
 
             if (string.IsNullOrEmpty(spec) || spec.Trim().Length == 0)
             {
-                cost.Error = "no cost is set";
+                cost.Fail("njord_cost_none");
                 return cost;
             }
 
             if (ObjectDB.instance == null)
             {
-                cost.Error = "the item database is not up yet";
+                cost.Fail("njord_cost_no_db");
                 return cost;
             }
 
@@ -103,7 +117,7 @@ namespace Njord.Core
                 int colon = entry.LastIndexOf(':');
                 if (colon <= 0 || colon == entry.Length - 1)
                 {
-                    cost.Error = $"\"{entry}\" is not PREFAB:AMOUNT";
+                    cost.Fail("njord_cost_format", entry);
                     return cost;
                 }
 
@@ -112,7 +126,7 @@ namespace Njord.Core
 
                 if (!int.TryParse(amountText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int amount) || amount <= 0)
                 {
-                    cost.Error = $"\"{entry}\" has no positive amount";
+                    cost.Fail("njord_cost_amount", entry);
                     return cost;
                 }
 
@@ -120,9 +134,10 @@ namespace Njord.Core
                 if (shared == null)
                 {
                     string guess = NearestItemName(prefab);
-                    cost.Error = guess == null
-                        ? $"there is no item called \"{prefab}\" in this world"
-                        : $"there is no item called \"{prefab}\" in this world - did you mean \"{guess}\"?";
+                    if (guess == null)
+                        cost.Fail("njord_cost_no_item", prefab);
+                    else
+                        cost.Fail("njord_cost_no_item_guess", prefab, guess);
                     return cost;
                 }
 
@@ -130,7 +145,7 @@ namespace Njord.Core
             }
 
             if (cost.Lines.Count == 0)
-                cost.Error = "no cost is set";
+                cost.Fail("njord_cost_none");
 
             return cost;
         }
@@ -271,7 +286,7 @@ namespace Njord.Core
         /// </summary>
         public static Cost Scaled(Cost baseCost, float multiplier)
         {
-            var scaled = new Cost { Error = baseCost.Error };
+            var scaled = new Cost { Error = baseCost.Error, ErrorKey = baseCost.ErrorKey, ErrorWords = baseCost.ErrorWords };
 
             if (!baseCost.IsValid)
                 return scaled;

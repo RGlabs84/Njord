@@ -47,6 +47,7 @@ SECTION_WHAT = {
     "14 - Knarr": "the Knarr, her hold and how cargo slows her, her shop, and trade runs",
     "15 - Boat Repair": "auto boat repair: on or off, how often, and how far around each player",
     "HUD": "the HUD and where it sits; F7 and dragging set these for you",
+    "Windows": "where the Harbourmaster's shop and a Knarr's shop open (-1 = centred); dragging a window sets these for you",
 }
 
 
