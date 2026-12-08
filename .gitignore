@@ -12,3 +12,6 @@ HexiumDist/*.zip
 STATUS.md
 LOG to debug/
 njord132issue.txt
+
+# owner review pages: published as artifacts, never committed
+screenshots-review/
