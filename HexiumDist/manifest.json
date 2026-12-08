@@ -2,7 +2,7 @@
   "name": "Njord",
   "version_number": "2.2.0",
   "website_url": "https://ravenirongames.com/",
-  "description": "Take the helm of the sea. A rudder with teeth, a top speed per hull, a Harbourmaster with a free first ship and four-star refits, and the Knarr: Valheim’s unfinished merchant ship, finished, with a shop on her deck.",
+  "description": "Valheim's sea, reworked: a rudder with teeth, real wind, a top speed per hull. A Harbourmaster with a free first Karve and refits. The Knarr finished, with a deck shop and trade runs. Boats mend, right a capsize and carry your tames.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360"
   ]
