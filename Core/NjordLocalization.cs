@@ -236,6 +236,33 @@ namespace Njord.Core
             { "njord_shop_saved_one", "Saved: $1 thing for sale, shop open." },
             { "njord_shop_saved_many", "Saved: $1 things for sale, shop open." },
             { "njord_shop_saved_shut", "Saved; the shop is shut." },
+
+            // 2.2.0: capsize recovery
+            { "njord_capsize_over", "She has capsized!" },
+            { "njord_capsize_righted", "Njord rights her. She floats true again." },
+
+            // 2.2.0: tames on deck. $1 in a hint is the key; $1 in a line is the tame's name.
+            { "njord_tame_hint_board", "[$1] Take aboard" },
+            { "njord_tame_hint_ashore", "[$1] Set ashore" },
+            { "njord_tame_hint_marked", "Marked to come with you ([$1] cancels)" },
+            { "njord_tame_marked_board", "$1 will come aboard with you." },
+            { "njord_tame_marked_ashore", "$1 will go ashore with you." },
+            { "njord_tame_unmarked", "$1 stays where it is." },
+            { "njord_tame_too_far", "$1 is too far away." },
+            { "njord_tame_no_room", "No room on deck for $1." },
+            { "njord_tame_refused", "$1: $2" },
+            { "njord_tame_boarded_one", "$1 tame came aboard." },
+            { "njord_tame_boarded_many", "$1 tames came aboard." },
+            { "njord_tame_ashore_one", "$1 tame went ashore." },
+            { "njord_tame_ashore_many", "$1 tames went ashore." },
+            // Server refusals: sent as these English sentences, turned back into the reader's language by FromWire.
+            { "njord_wire_tame_off", "Taking tames aboard is turned off on this server." },
+            { "njord_wire_tame_not_tamed", "It is not tame." },
+            { "njord_wire_tame_too_far", "It was too far from you." },
+            { "njord_wire_tame_not_aboard", "You are not aboard that boat." },
+            { "njord_wire_tame_capsized", "She is capsized; nothing can board her." },
+            { "njord_wire_tame_bad_spot", "There is no safe spot for it there." },
+            { "njord_wire_tame_busy", "It is already being moved." },
         };
 
         public const string KnarrDefaultName = "Knarr";

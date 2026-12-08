@@ -309,6 +309,8 @@ namespace NjordAutoTest
                 ("V", "a Trailership already in a world loads as the Knarr; Knarr_Name renames her", PhaseV),
                 ("U", "menus schema v2 (2.1.2): centred, remembered, kept on screen, input gate, vanilla menu closes it, one window at a time", PhaseU),
                 ("L", "9L (2.1.2): every word in ten languages, a server's English answer, overrides, fallback, the Shipwright window", PhaseL),
+                ("D", "tames on deck (2.2.0): marked, aboard, Stay while sailing, Follow kept to the planks, ashore, range refused", PhaseD),
+                ("X", "capsize (2.2.0): panic, vanilla damage, righted keeping her heading, BlockUpsideDamage, AutoRight off, server-only orders", PhaseX),
             };
             // NJ_AUTOTEST_ONLY=GI (phase letters) runs only those phases after A and W.
             string only = Environment.GetEnvironmentVariable("NJ_AUTOTEST_ONLY");

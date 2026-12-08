@@ -38,6 +38,8 @@ namespace Njord
         public static ConfigEntry<bool>  HudEnabledByUser;
         // Menus schema v2 (HUD/NjordWindow.cs): where each window was last dragged to, -1 = centred. Local, never synced.
         public static ConfigEntry<float> ShipwrightWindowX, ShipwrightWindowY, KnarrShopWindowX, KnarrShopWindowY;
+        // 2.2.0: the key that marks a tame to be taken aboard or set ashore. Local, never synced (a personal choice).
+        public static ConfigEntry<KeyboardShortcut> TameBoardKey;
 
         public static bool OdinShipDetected { get; private set; } = false;
         public static bool OdinShipPlusDetected { get; private set; } = false;
@@ -92,6 +94,8 @@ namespace Njord
             ShipwrightWindowY = Config.Bind("Windows", "Shipwright Y", -1f, "Where the Harbourmaster's shop opens (top edge, pixels). -1 = centred.");
             KnarrShopWindowX  = Config.Bind("Windows", "Knarr Shop X", -1f, "Where a Knarr's shop opens (left edge, pixels). Drag the window by any empty part to set it; -1 = centred.");
             KnarrShopWindowY  = Config.Bind("Windows", "Knarr Shop Y", -1f, "Where a Knarr's shop opens (top edge, pixels). -1 = centred.");
+            TameBoardKey = Config.Bind("Keys", "Tame Board Key", new KeyboardShortcut(KeyCode.U),
+                "Look at a tame and press this to mark it to come aboard with you (or go ashore when you land). Press again to cancel. Server setting Tames_Enable must be on.");
             // Harmony patches
             Harmony = new Harmony("wubarrk.njord");
             NjordPatchCaller.ApplyPatches();
@@ -134,6 +138,8 @@ namespace Njord
             NjordShipwrightPanel.Tick();
             NjordKnarrShopPanel.Tick();
             NjordBoatUpkeep.Tick(Time.deltaTime);
+            NjordCapsize.Tick(Time.deltaTime);   // server: watch for capsized hulls
+            NjordTames.Tick(Time.deltaTime);     // client: the board key, boarding/landing; server: tame holds
         }
 
         private void OnGUI()

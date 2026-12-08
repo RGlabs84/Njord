@@ -2,6 +2,22 @@
 
 ---
 
+## ⚓ v2.2.0 — Capsize recovery, and tames aboard
+> [!IMPORTANT]
+> **Every player and the server need 2.2.0**: the ServerSync floor rises from `2.1.0` to `2.2.0` (new synced settings and new messages between the server and the players). A 2.1.x client cannot join a 2.2.0 server, and the other way round.
+
+- **Capsize recovery** (new section **16 - Capsize**). A boat on her side or upside down panics for `Capsize_PanicSeconds` (3.5 s), then Njord rights her: her heading kept, lifted clear of the water, her sail struck to Stop. The server watches every hull around each player and orders the right; the game that is simulating her carries it out, and only after checking in its own world that she really is capsized. Players within 30 m read "She has capsized!" and then "Njord rights her". `Capsize_AutoRight` (on) turns it off.
+- **Vanilla's upside-down damage is kept** during the panic (20 blunt a second while she is upside down): capsizing still costs something. `Capsize_BlockUpsideDamage` (off) spares her.
+- **Tames aboard** (new section **17 - Tames**, and a local **Keys** section). Look at a tame and press **U** (`Tame Board Key`) to mark it; when you board a boat, every marked tame within `Tames_TransferRange` (24 m) is set on open deck beside you, clear of the mast, the ladders and each other. When you land, the marked tames on your boat go ashore beside you, above the water. **U** again cancels. Anyone may mark any tame, as anyone may already tell it to follow.
+- **The server moves every tame.** A player's game only asks; the server checks each tame against its own world (tamed, within reach of that player, a spot really on that boat's deck and the boat not capsized, or a shore spot beside them and above the water) and refuses the rest with a reason in the player's language. It moves a tame some other player's game is running the safe way: it takes the tame for a moment, sets it down, and hands it back. A tame on Stay is given its new spot, so it does not walk back to the beach.
+- **Tames keep to the deck** (`Tames_DeckKeeping`, on). A tame on Stay standing on a deck stands still while she sails, carried by the boat; a tame on Follow walks the deck but a step or a jump over the side is refused. A ridden mount is left alone.
+- New words in all ten languages (22 keys), machine translated like the rest.
+- **README schema v4**: the store page now carries screenshots taken by the test rig on the build that ships.
+- Build: the fold (manifest, README, package) now runs on Windows builds too (`py -3`; it used to stop at a missing `python3` with only a warning).
+- Test rig: the two-party test (a dedicated server plus a real client, `tools/njord-autotest/run-mp.ps1`) now runs on Windows; the server is stopped with a save through the driver instead of Ctrl+C.
+
+---
+
 ## ⚓ v2.1.2 — Njord speaks your language, and its shop windows move
 > [!NOTE]
 > **No synced setting and no network message changed** (only two new local window settings). The ServerSync floor stays at `2.1.0`: 2.1.0, 2.1.1 and 2.1.2 players and servers mix freely. A player on an older Njord sees English.

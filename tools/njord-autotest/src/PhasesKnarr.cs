@@ -351,7 +351,7 @@ namespace NjordAutoTest
             Check(took && CountPrefab(hold, NjordTrade.GoodsPrefabName) == 0 && coinsInHold == 3 * expectFar + expectNear, "sold out of her hold",
                 $"Interact {took}, crates left {CountPrefab(hold, NjordTrade.GoodsPrefabName)}, coins in hold {coinsInHold}; said: {string.Join(" / ", MessagesSince(mark))}");
             yield return CamShot("R-sold", OpenEye(t.transform.position, OpenDir(t.transform.position), 22f, 6f), (t.transform.position + Knarr.transform.position) / 2f);
-            UnityEngine.Object.Destroy(haldor);
+            RemoveNet(haldor);
             hold.RemoveAll();
 
             // The cap: a crate carried 100 km fetches 4x, not 60x.
@@ -379,7 +379,7 @@ namespace NjordAutoTest
                 }
                 GameObject npc = Spawn(who, trader, Quaternion.identity);
                 Trader tr = npc != null ? npc.GetComponent<Trader>() : null;
-                if (tr == null) { Result("FAIL", $"{who} buys trade goods", npc == null ? "no such prefab" : "no Trader"); if (npc != null) UnityEngine.Object.Destroy(npc); continue; }
+                if (tr == null) { Result("FAIL", $"{who} buys trade goods", npc == null ? "no such prefab" : "no Trader"); if (npc != null) RemoveNet(npc); continue; }
                 yield return Sec(1.5f);
                 for (int i = 0; i < 30 && !NjordKnarrShop.IsMoored(Knarr); i++) { Knarr.m_body.linearVelocity = Vector3.zero; yield return Sec(0.2f); }
                 string hv = tr.GetHoverText();
@@ -388,7 +388,7 @@ namespace NjordAutoTest
                 yield return Sec(1.2f);
                 Check(hv.Contains("sell the Knarr's trade goods") && took2 && CountPrefab(hold, NjordTrade.GoodsPrefabName) == 0 && CountPrefab(hold, "Coins") > coins0,
                     $"{who} buys trade goods", $"hover {(hv.Contains("sell the Knarr's trade goods") ? "offers" : "does not offer")} the sale, Interact {took2}, crates left {CountPrefab(hold, NjordTrade.GoodsPrefabName)}, coins {coins0} -> {CountPrefab(hold, "Coins")}");
-                UnityEngine.Object.Destroy(npc);
+                RemoveNet(npc);
                 yield return Sec(0.5f);
             }
             hold.RemoveAll();

@@ -109,7 +109,7 @@ MAX_DESCRIPTION = 250   # Thunderstore's limit on the manifest description
 
 
 def forge_readme(dist: pathlib.Path, check_badges: bool) -> bool:
-    """HexiumDist/README.md is FORGED from README.src.md (README schema v3.1, libs-Tools/readme-forge) on every fold; it is never
+    """HexiumDist/README.md is FORGED from README.src.md (README schema v4 since 2.2.0, libs-Tools/readme-forge) on every fold; it is never
     edited by hand. The forge refuses to write the page if a setting named in the source is not in the code, if a generated number
     cannot be read from the code, or if the page does not have exactly one NEW IN section. When it refuses, nothing is packed: a
     stale README must never ride along in a zip (the DLL used to be able to, for the same reason)."""
@@ -124,8 +124,11 @@ def forge_readme(dist: pathlib.Path, check_badges: bool) -> bool:
         print(f"fold: no README forge at {forge}; not packed", file=sys.stderr)
         return False
     # -X utf8: -I ignores PYTHONUTF8, and on Windows the forge's rune summary line dies on a cp1252 pipe (Let It Grow 0.5.0 fact).
+    # --schema 4 (2.2.0, README schema v4: v3.1 plus proper screenshots): the forge refuses a source that does not declare v4,
+    # checks every shot against screenshots/shots.json, and writes its pinned GitHub address. The address itself is NOT ASSESSED
+    # until --check-shots-live passes after the release tag is pushed (libs-Tools/README-SCHEMA-v4.md section 7).
     cmd = [sys.executable, "-X", "utf8", "-I", str(forge), str(src), str(dist / "README.md"),
-           "--manifest", str(dist / "manifest.json"), "--code-root", str(root)] + (["--check-badges"] if check_badges else [])
+           "--manifest", str(dist / "manifest.json"), "--code-root", str(root), "--schema", "4"] + (["--check-badges"] if check_badges else [])
     if subprocess.run(cmd).returncode != 0:
         print("fold: the README did not forge; not packed", file=sys.stderr)
         return False
@@ -144,6 +147,8 @@ def validate_package(dist: pathlib.Path, version: str) -> list:
     lines = readme.split("\n")
     if not (lines[0] == "<!-- README schema v3 -->" and len(lines) > 1 and lines[1] == "<!-- README schema v3.1 -->"):
         errors.append("README lines 1-2 are not the schema v3 / v3.1 markers (forge it)")
+    if not (len(lines) > 2 and lines[2] == "<!-- README schema v4 -->"):
+        errors.append("README line 3 is not the schema v4 marker (README.src.md must declare v4 on its first line)")
     if "](#" in readme or '<a href="#' in readme:
         errors.append("README has jump links (both stores break them)")
     if re.search(r"!\[[^\]]*\]\((?!https://)", readme):
@@ -178,6 +183,10 @@ def main() -> int:
         return 1
 
     stamp_manifest(dist / "manifest.json", args.version)
+    # Stage the DLL BEFORE the forge (README schema v4, "Stage the DLL first"): the forge compares each shot's dll_sha256 with
+    # plugins/<name>.dll beside the manifest, so a forge against the previous release's DLL would refuse every shot.
+    stage_licence(dist)
+    staged = stage_dll(dll, dist)
     if not forge_readme(dist, args.check_badges):
         return 1
     problems = validate_package(dist, args.version)
@@ -186,8 +195,6 @@ def main() -> int:
     if problems:
         print("fold: the package is not valid; not packed", file=sys.stderr)
         return 1
-    stage_licence(dist)
-    staged = stage_dll(dll, dist)
 
     # The matching PDB goes in too (studio rule 2026-11-20): checked to belong to this DLL and to carry no home path.
     pdb = dll.with_suffix(".pdb")

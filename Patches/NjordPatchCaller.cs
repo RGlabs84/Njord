@@ -168,6 +168,31 @@ namespace Njord.Core
                 "Far-carried goods fetch their price.",
                 "The Sale Rune slips; the crates stay aboard.");
 
+            // 2.2.0: capsize recovery and tames on deck.
+            BindRune("Kollsigling Rune", typeof(Njord.Patches.Njord_Ship_UpdateUpsideDmg_Capsize),
+                "A capsized hull is weighed before she is wounded.",
+                "The Capsize Rune slips; upside-down hulls take vanilla's damage regardless.");
+
+            BindRune("Dýr‑Sjón Rune", typeof(Njord.Patches.Njord_Tameable_GetHoverText_Board),
+                "The tames hear the call to come aboard.",
+                "The Beast-Sight Rune dims; no boarding hint on the tames.");
+
+            BindRune("Dýr‑Kyrr Rune", typeof(Njord.Patches.Njord_TameDeck_UpdateAI),
+                "A tame on Stay holds her deck while she sails.",
+                "The Stillness Rune slips; Stay tames wander the deck.");
+
+            BindRune("Dýr‑Borð Rune", typeof(Njord.Patches.Njord_TameDeck_MoveTo),
+                "A tame on Follow keeps to the planks.",
+                "The Gunwale Rune slips; tames may walk overboard.");
+
+            BindRune("Dýr‑Stökk Rune", typeof(Njord.Patches.Njord_TameDeck_Jump),
+                "No tame leaps the rail.",
+                "The Leap Rune slips; tames may jump overboard.");
+
+            BindRune("Dýr‑Hald Rune", typeof(Njord.Core.Njord_ZDO_SetOwner_TameHold),
+                "The server holds a tame while it carries her across.",
+                "The Holding Rune slips; a tame moved by the server may stand still until the sea next notices it.");
+
             NjordDebug.Log("The longship answers the call of the deep.");
         }
 

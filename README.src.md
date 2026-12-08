@@ -1,10 +1,12 @@
+<!-- README schema v4 -->
 <!--
-  SOURCE of the store README (README schema v3.1). Edit THIS file, then build (the csproj runs tools/fold.py, which forges the page)
-  or run:  python3 tools/fold.py --version <x.y.z> --dist HexiumDist --dll bin/Njord.dll
-  The fold forges HexiumDist/README.md from it with ../libs-Tools/readme-forge/forge_readme.py. Never edit that output.
+  SOURCE of the store README (README schema v4 since 2.2.0 = v3.1 plus proper screenshots). Edit THIS file, then build (the
+  csproj runs tools/fold.py, which forges the page) or run:  py -3 tools/fold.py --version <x.y.z> --dist HexiumDist --dll bin/Njord.dll
+  The fold forges HexiumDist/README.md from it with ../libs-Tools/readme-forge/forge_readme.py --schema 4. Never edit that output.
   Numbers that live in code come from readme_gen.py ({{gen ...}}); every setting name goes through {{key ...}}, so a renamed
-  setting stops the build instead of leaving a stale page. v3.1: ONE what's-new section (the current NEW IN); older notes
-  live in CHANGELOG.md only.
+  setting stops the build instead of leaving a stale page. ONE what's-new section (the current NEW IN); older notes live in
+  CHANGELOG.md only. Pictures: only {{shot screenshots/NN-what.ext | alt | caption}}, each recorded in screenshots/shots.json
+  (taken by tools/njord-autotest on the DLL that ships); the forge writes the address pinned to the release tag.
 -->
 # ⚓ Njord
 
@@ -24,33 +26,25 @@ Njord rebuilds how Valheim's ships handle: a rudder that bites, sails that pull 
 
 Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls for timber, hands every character **one free Karve**, and **refits** the rest up to four stars. And it finishes the merchant ship Valheim left half-built: **the Knarr**, with a big hold, a **shop on her deck** and **trade runs** that pay by the kilometre. Name your ships, watch them on a clean **HUD**, leave a **runic wake** behind you — and, if you want, let a Discord bot read your fleet's records.
 
+{{shot screenshots/01-knarr-under-sail.jpg | The Knarr under a striped sail on open water, a red awning over her deck and a wooded shore behind | The Knarr, the merchant ship Njord finishes, under sail.}}
+
 ---
 
-{{rune ᛞ | NEW IN {{version}} | NJORD SPEAKS YOUR LANGUAGE | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | THE SEA GIVES BACK WHAT IT TAKES | 8b1e1e}}
 
-| You | It |
-|---|---|
-| **play in German, French, Spanish, Portuguese (BR), Russian, Polish, Chinese, Korean or Japanese** | every Njord word follows your game language: the Harbourmaster's shop and what she says, the Knarr's shop, the readout, the hover text, the messages |
-| **play in English, or any other language** | nothing changes: English, as before |
-| **want a word different** | fix it yourself, or add your own language, with no rebuild (see the Toolbox) |
-| **open a shop** (the Harbourmaster's, or a Knarr's) | the window **drags by any empty part** and opens there next time, stays on your screen, scrolls on a small one, has a **Close** button and tips on its tabs, and steps aside when your inventory or the menu opens |
+**A capsized boat rights herself.** Roll her over in a storm, on a rock or on a sea serpent, and she panics for {{gen set_Capsize_PanicSeconds}} seconds — vanilla's upside-down damage still bites while she does — then Njord rights her: the same heading, lifted clear of the water, sail struck. It is the server that watches every hull near a player and gives the order, so it happens the same way for everyone aboard.
 
-🔹 **Machine translated.** The nine languages are machine translations until a native speaker corrects them. Setting names in the config file, console commands and the log stay English. Ship names are names: a free hull is still "*name*'s Pride" for everyone.
+{{shot screenshots/02-capsize-righted.jpg | A Karve floating upright on the sea in a burst of blue runes, her sailor swimming beside her | Seconds after a capsize: upright again, on the same heading.}}
 
-🔹 **Mixed versions:** {{version}} changes no synced setting and no network message, so a 2.1.0 or 2.1.1 player still joins a {{version}} server, and the other way round. A player on an older Njord simply sees English; the server's answers (a refused free hull, a refused sale) reach a {{version}} player in their own language either way.
+**Bring your tames aboard.** Look at a tame and press **{{gen tame_key}}** to mark it; when you board, every marked tame within {{gen set_Tames_TransferRange}} m is set on open deck beside you, clear of the mast and the ladders. Land, and the marked ones on your boat go ashore with you. **{{gen tame_key}}** again cancels. The server checks every tame it moves: tamed, in range, a real spot on that very boat.
 
-**From 2.1.1: auto boat repair (off out of the box).** Turn on {{key BoatRepair_Enable}} and the server brings every damaged boat back to full health every {{key BoatRepair_Interval}} seconds, at sea or moored — no hammer, no workbench. A boat someone is aboard or near is repaired through that player's own game; a boat nobody is near is fixed by the server. Full health includes her refit stars.
+{{shot screenshots/03-tames-on-deck.jpg | A tamed wolf and a tamed boar standing on the deck of a Karve beside the mast | Marked on the shore, set on her deck the moment you board.}}
 
-**From 2.1.0: Valheim ships a merchant ship it never finished, the Trailership. Njord finishes her as the Knarr.**
+**And they keep to the deck.** A tame on Stay stands where it is while she sails; a tame on Follow walks the deck after you but will not walk or jump over the side. Leave the boat and it waits aboard.
 
-| You | It |
-|---|---|
-| **Build her** with the hammer near a workbench, after the Longship, or **buy her** from a Harbourmaster | a Longship's hull, sail and helm carrying the Trailership's own deck: awnings, a lamp, crates, barrels and a row of shields |
-| **Load your hold** | {{gen set_Knarr_HoldWidth}} × {{gen set_Knarr_HoldHeight}} slots, more than twice a Longship's. Past {{gen set_Knarr_CargoLightKg}} kg her speed cap falls, to {{gen pct_Knarr_CargoHeavySpeed}} of itself at {{gen set_Knarr_CargoHeavyKg}} kg |
-| **Alt + Use on her hold**, as her builder | price anything in it and open shop. Other players buy while she is moored |
-| **Carry trade goods** from a Harbourmaster | moor within {{gen set_Trade_SellRadius}} m of Haldor, Hildir, the Bog Witch or a Harbourmaster and **Alt + Use** on them sells the lot: every kilometre carried adds {{gen pct_Trade_PerKm}} of the price, up to {{gen set_Trade_CapMultiplier}}× |
+{{shot screenshots/04-tame-stay-sailing.jpg | A tamed wolf on Stay holding its place on the deck of a Karve under way | A wolf on Stay keeps its place on deck while she sails.}}
 
-⚠️ **2.1 is an update everyone takes together**: the server and every player need it (a 2.0 client would see a Knarr as the broken Trailership). Any 2.1 version plays with any other.
+⚠️ **{{version}} is an update everyone takes together**: the server and every player need it (new settings and new messages between them). A 2.1 player cannot join a {{version}} server, and the other way round.
 
 ---
 
@@ -122,6 +116,9 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | **Buy a hull** | paid in materials, a list per hull set by the server — no coins. She launches in *that* Harbourmaster's slipway, not at another harbour thousands of metres away |
 | **Post another** | `njord.harbour.place` posts one more; the others stay, and every harbour is remembered across restarts |
 | **Post her on a dock** | she stands on the pier, jetty or deck you built, not on the seabed beneath it |
+| **Move her window** | it drags by any empty part and opens there next time, scrolls on a small screen, and steps aside when your inventory or the menu opens |
+
+{{shot screenshots/05-shipyard-window.jpg | The Harbourmaster's shipyard window in its gilt frame, with the Hulls tab open and the materials each hull costs | Use on the Harbourmaster opens her shipyard: four tabs, priced in materials.}}
 
 <details>
 <summary>📖 <b>Read the saga</b> — where she stands, the free hull, and what her shop touches</summary>
@@ -180,6 +177,8 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | 🪙 **A floating shop** | her builder prices what is in her hold (**Alt + Use** on it) and opens shop; while it is open the hold is the builder's alone, and anyone else browses her wares and buys while she is moored |
 | 🧭 **Trade runs** | the Harbourmaster's **Trade Goods** tab sells crates ({{gen set_Trade_GoodsPrice}} coins). A crate weighs {{gen crate_kg}}, does not stack and will not go through a portal. Sell them out of her hold at any trader: buying next door loses money, a 5 km run pays nearly 4× |
 
+{{shot screenshots/06-knarr-shop-window.jpg | A Knarr's shop window where her owner sets a price in coins for each thing in her hold | A floating shop: her owner prices her hold in coins, and buyers pay while she is moored.}}
+
 <details>
 <summary>📖 <b>Read the saga</b> — what was unfinished, how a deal settles, and what the shop cannot check</summary>
 
@@ -205,6 +204,9 @@ Then it gives the sea a harbour. **A Harbourmaster on your shore** sells hulls f
 | 🏷️ **Her name, everywhere** | on the helm hover, the crosshair label and the top of the HUD |
 | 🧭 **The Njord HUD** | steering, speed, waterline, hull integrity, wind blend, readiness, and her name and hull type — **F7** hides it, **drag** moves it |
 | ✨ **Runic wake** | glowing runes behind your ship, in the server's colour ({{key VFX_Color}}), growing with speed and sail — seen by every player, at no cost to the server |
+| 🌍 **Your language** | every Njord word follows your game language: English, German, French, Spanish, Portuguese (BR), Russian, Polish, Chinese, Korean or Japanese (machine translated until a native speaker corrects them; fix a word yourself in the Toolbox) |
+
+{{shot screenshots/07-helm-readout.jpg | The Njord HUD beside a Knarr at sea, showing waterline, hull integrity, steering, speed and wind | The Njord HUD: F7 hides it, a drag moves it.}}
 
 ---
 
@@ -240,6 +242,35 @@ With {{key Barrkbot_Enable}} on, the **server** writes `barrkbot_boats.json` to 
 
 ---
 
+{{rune ᛉ | VIII | AT SEA | c9a227}}
+
+**What Njord keeps safe: your boat, and what rides in her.**
+
+| Part | What it does |
+|---|---|
+| 🛟 **Capsize recovery** | a boat on her side or upside down rights herself after {{gen set_Capsize_PanicSeconds}} s ({{key Capsize_PanicSeconds}}): heading kept, lifted clear, sail struck. {{key Capsize_AutoRight}} turns it off |
+| 💢 **The price of capsizing** | vanilla's upside-down damage still hits during the panic; {{key Capsize_BlockUpsideDamage}} spares her |
+| 🐺 **Tames aboard** | **{{gen tame_key}}** on a tame marks it; board and it comes with you, land and it goes ashore with you ({{key Tames_Enable}}, {{key Tames_TransferRange}}) |
+| ⚓ **Tames stay aboard** | Stay holds its place on a sailing deck; Follow walks the deck but never over the side ({{key Tames_DeckKeeping}}) |
+| 🔧 **Auto boat repair** | off out of the box: {{key BoatRepair_Enable}} has the server bring every damaged boat back to full health every {{key BoatRepair_Interval}} seconds, at sea or moored, refit stars included |
+
+<details>
+<summary>📖 <b>Read the saga</b> — who decides, and what a tame can and cannot do</summary>
+
+**The server decides, the boat's own game does it.** The server looks at every hull around each player and counts how long she has lain capsized. When the panic is over it orders the one game that is simulating her to right her — and that game first checks, in its own world, that she really is capsized, so a stray or forged order does nothing.
+
+**A tame is moved by the server, never by your game.** Your game only asks: these tames, onto this boat, at these spots. The server checks each one against its own world — tame, within reach of *you* (not of a position anyone sent), the spot really on that boat's deck and the boat not capsized, or the shore spot beside you and above the water — then moves it the way a server must move a creature someone else's game is running: it takes it for a moment, sets it down, and hands it back. A tame on Stay is told its new spot, so it does not walk back to the beach.
+
+**Anyone may bring any tame aboard**, as anyone may already tell it to follow. Only marked tames move, and only within {{key Tames_TransferRange}} of you.
+
+**On deck, Stay means still.** Valheim's Stay is a point on the map; a boat moves away from it. Njord stops a Stay tame's own wandering while it stands on a deck, so the boat carries it. A Follow tame may go anywhere on the deck, but a step or a jump that would leave it is refused. A ridden mount is left alone.
+
+**Repair** is done through the game of whoever is aboard or near (vanilla's own repair message), or by the server when nobody is.
+
+</details>
+
+---
+
 {{rune ᛃ | THE LEDGER | WHAT THE SEA ALLOWS AND PAYS | 3d3d3d}}
 
 **Out of the box, read from the code.** Top speeds are caps in m/s; each 🟩 or 🟧 is what a crate of trade goods earns or loses against its price.
@@ -258,6 +289,7 @@ With {{key Barrkbot_Enable}} on, the **server** writes `barrkbot_boats.json` to 
 | **Alt + Use** at the helm | christen your ship |
 | **Alt + Use** on a Knarr's hold | her builder sets prices; anyone else browses her wares |
 | **Alt + Use** on a trader | sell the trade goods in a Knarr moored within {{gen set_Trade_SellRadius}} m |
+| **{{gen tame_key}}** looking at a tame | mark it to come aboard with you, or go ashore when you land; again to cancel ({{key Tame Board Key}}) |
 | **F7** | HUD on / off |
 | **Drag** the HUD | move it |
 
@@ -309,9 +341,9 @@ Run `njord.harbour.remove all` first, standing where your players' harbours are,
 
 | Yours alone | Decided by the server | Needs Njord on every machine |
 |---|---|---|
-| the HUD and where it sits · debug logs | every handling, wind, speed, wake, shop and refit setting (locked by default) · who has had a free hull · admin commands · the ship's-log files | the helm hand-over · the shipyard · ship names and stars · the Knarr, her shop and trade runs |
+| the HUD and where it sits · the tame key · debug logs | every handling, wind, speed, wake, shop and refit setting (locked by default) · who has had a free hull · when a capsized boat is righted · every tame moved aboard or ashore · admin commands · the ship's-log files | the helm hand-over · the shipyard · ship names and stars · the Knarr, her shop and trade runs · tames aboard |
 
-> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **2.1.0 was one that did** (the Knarr and her trade goods are new on the wire); {{version}} is not. Works in single player too, and is safe to add mid-playthrough.
+> ⚠️ **Update the server and its players together.** Njord turns away an older client only when its settings or its network messages change shape, so most updates lock nobody out — but every machine should run Njord. **{{version}} is one that does** (capsize recovery and tames aboard are new settings and new messages), as 2.1.0 did. Works in single player too, and is safe to add mid-playthrough.
 
 ---
 

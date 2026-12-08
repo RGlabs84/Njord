@@ -57,6 +57,8 @@ namespace Njord.Patches
             NjordKnarrShopPanel.Close();
             NjordFirstBoat.Shutdown();
             NjordHarbour.Shutdown();
+            NjordCapsize.Shutdown();
+            NjordTames.Shutdown();
             NjordHarbourSiter.Forget();
             NjordRole.Forget();
         }

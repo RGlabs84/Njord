@@ -132,6 +132,16 @@ namespace Njord.Core
         public static SyncedConfigEntry<float> BoatRepair_Interval = null!;
         public static SyncedConfigEntry<float> BoatRepair_PlayerRadius = null!;
 
+        // 16 - Capsize (2.2.0): the server rights a capsized hull after a short panic
+        public static SyncedConfigEntry<bool>  Capsize_AutoRight = null!;
+        public static SyncedConfigEntry<float> Capsize_PanicSeconds = null!;
+        public static SyncedConfigEntry<bool>  Capsize_BlockUpsideDamage = null!;
+
+        // 17 - Tames (2.2.0): take tames aboard / set them ashore, keep them on deck
+        public static SyncedConfigEntry<bool>  Tames_Enable = null!;
+        public static SyncedConfigEntry<float> Tames_TransferRange = null!;
+        public static SyncedConfigEntry<bool>  Tames_DeckKeeping = null!;
+
         // 10 - Debug
         public static SyncedConfigEntry<bool> Debug_Enable = null!;
         public static SyncedConfigEntry<bool> Debug_PhysicsWind = null!;
@@ -414,6 +424,28 @@ namespace Njord.Core
                 new ConfigDescription("Seconds between repair passes. Each pass checks the boats around every connected player and starts a walk over every boat in the world, spread over frames. A boat under attack is repaired to full on each pass, so a short interval makes her hard to sink. [Range: 5f - 600f]." + safeDesc, new AcceptableValueRange<float>(5f, 600f)));
             BoatRepair_PlayerRadius = config("15 - Boat Repair", "BoatRepair_PlayerRadius", 128f,
                 new ConfigDescription("Metres around each player checked on every pass. Damage only happens near a player, so this pass is what keeps up; the world walk catches the rest. [Range: 16f - 512f]." + safeDesc, new AcceptableValueRange<float>(16f, 512f)));
+
+            // ─────────────────────────────────────────────────────────
+            // 16 - Capsize
+            // ─────────────────────────────────────────────────────────
+            // The server decides: it watches every hull near a player and orders the hull's owner to right her.
+            Capsize_AutoRight = config("16 - Capsize", "Capsize_AutoRight", true,
+                "Right a capsized boat (on her side or upside down) automatically, after Capsize_PanicSeconds. The server watches the hulls and orders the right; the game simulating the hull carries it out, keeping her heading, lifting her clear and stopping her sail.");
+            Capsize_PanicSeconds = config("16 - Capsize", "Capsize_PanicSeconds", 3.5f,
+                new ConfigDescription("Seconds a boat stays capsized before she rights herself: the panic. [Range: 1f - 30f]." + safeDesc, new AcceptableValueRange<float>(1f, 30f)));
+            Capsize_BlockUpsideDamage = config("16 - Capsize", "Capsize_BlockUpsideDamage", false,
+                "Off (default): vanilla's upside-down damage (20 blunt a second) still hits during the panic, so capsizing costs something. On: an upside-down hull takes no damage from being upside down.");
+
+            // ─────────────────────────────────────────────────────────
+            // 17 - Tames
+            // ─────────────────────────────────────────────────────────
+            // The client asks, the server checks every tame and moves it. Anyone may move a tame, as vanilla's Use allows.
+            Tames_Enable = config("17 - Tames", "Tames_Enable", true,
+                "Look at a tame and press the board/ashore key (local Keys setting, default U) to mark it. A marked tame is put on open deck when you board a boat, or set ashore beside you when you land. The server checks every move.");
+            Tames_TransferRange = config("17 - Tames", "Tames_TransferRange", 24f,
+                new ConfigDescription("How far (m) a marked tame may be from you to be taken aboard or set ashore. [Range: 5f - 64f]." + safeDesc, new AcceptableValueRange<float>(5f, 64f)));
+            Tames_DeckKeeping = config("17 - Tames", "Tames_DeckKeeping", true,
+                "Tames on a boat's deck keep to it: a tame on Stay stands still while she sails, a tame on Follow walks the deck but cannot walk or jump overboard.");
         }
     }
 }

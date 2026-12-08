@@ -219,7 +219,14 @@ namespace NjordAutoTest
                        $"ship owner {Trader.GetComponent<ZNetView>().GetZDO().GetOwner()} (this session {ZDOMan.GetSessionID()}, owns {Trader.GetComponent<ZNetView>().IsOwner()}), " +
                        $"recorded helm user {Trader.GetComponent<ZNetView>().GetZDO().GetLong(ZDOVars.s_user, 0L)}";
             }
-            string before = Probe();
+            // Wait for the hull to have an owner first. The portraits above move the camera far away, vanilla's 2 s ownership
+            // sweep (ZDOMan.ReleaseNearbyZDOS) leaves her ownerless, and ShipControlls.Interact asks the OWNER for control: with
+            // none, nobody answers. A player walking up to a helm never races that sweep; the test did (failed 2 of 3 full runs
+            // 2026-12-07 with "ship owner 0", passed whenever the session owned her).
+            ZNetView tv = Trader.GetComponent<ZNetView>();
+            float ownWait = 0f;
+            while (tv.GetZDO().GetOwner() == 0L && ownWait < 4f) { yield return Sec(0.25f); ownWait += 0.25f; }
+            string before = Probe() + $", waited {ownWait:0.00} s for an owner";
             int mark = ErrorWatch.Mark();
             bool took = false;
             try { took = sc.Interact(p, false, false); }

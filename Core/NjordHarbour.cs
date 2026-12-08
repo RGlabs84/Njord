@@ -124,6 +124,9 @@ namespace Njord.Core
             // Both sides need these: the client to ask and be answered, the server to decide.
             NjordFirstBoat.RegisterRpc();
             RegisterRpc();
+            // 2.2.0: on every peer, the server included (Wonderland's whitelist kicks for an unknown hash).
+            NjordCapsize.RegisterRpc();
+            NjordTames.RegisterRpc();
 
             // Siting runs wherever there is ground to measure - a client, or a player-host.
             // Started before the server check for that reason: on a dedicated world the only

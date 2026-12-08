@@ -68,7 +68,25 @@ namespace NjordAutoTest
             ZRoutedRpc.instance.Register<string>("NjMP_Cmd", (sender, cmd) => StartCoroutineStatic(ServerDo(sender, cmd)));
             Result("PASS", "server up", $"listening for NjMP_Cmd; session {ZDOMan.GetSessionID()}");
             StartCoroutineStatic(WatchHeld());
-            while (!finished) yield return Sec(1f);
+            // Windows (run-mp.ps1, 2026-12-07): a hidden Windows server cannot be sent Ctrl+C, so the runner cannot stop it with
+            // a save the way run-mp.sh's SIGINT does. It drops stop-request.txt in this run's out folder instead: the server saves
+            // the world the way ZNet.Shutdown does (Save(sync: true), decompile 1.0.32 ZNet.cs:649-655), says so in
+            // stop-saved.txt, and quits. The runner waits for that file before it kills anything.
+            string stopReq = Path.Combine(Out, "stop-request.txt"), stopSaved = Path.Combine(Out, "stop-saved.txt");
+            while (!finished)
+            {
+                yield return Sec(1f);
+                if (!File.Exists(stopReq)) continue;
+                try { File.Delete(stopReq); } catch { }
+                string how;
+                try { ZNet.instance.Save(true); how = "saved (ZNet.Save sync)"; }
+                catch (Exception e) { how = "save threw: " + e.Message; }
+                Log("server: stop requested; " + how);
+                try { File.WriteAllText(stopSaved, how + "\n"); } catch { }
+                yield return Sec(2f);
+                Application.Quit();
+                yield break;
+            }
         }
 
         static void StartCoroutineStatic(IEnumerator e) => Self.StartCoroutine(Flat(e, "server command"));
@@ -235,7 +253,12 @@ namespace NjordAutoTest
             yield return RunPhase("J", "join the dedicated server", MpJoin);
             if (!inWorld) yield break;
             if (MpSession == 1) yield return RunPhase("N", "two parties: owner change, server-settled deals and sale, the last item, a dropped buyer", MpSession1);
-            else yield return RunPhase("P", "after the server restart: the dropped buyer's deal waits and is collected once", MpSession2);
+            else
+            {
+                yield return RunPhase("P", "after the server restart: the dropped buyer's deal waits and is collected once", MpSession2);
+                // 2.2.0: the real test of the tame ownership hold - a tame THIS client owns, moved by the server (MultiplayerTames.cs).
+                yield return RunPhase("Q", "two parties (2.2.0): a client-owned tame moved aboard and ashore by the server's ownership hold", MpTames);
+            }
         }
 
         static IEnumerator WaitMoored(Ship s)

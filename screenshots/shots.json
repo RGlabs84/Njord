@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "repo": "https://github.com/RGlabs84/Njord",
+  "plan": {
+    "new_in": [
+      {
+        "id": "capsize",
+        "claim": "A capsized boat rights herself",
+        "visible": true
+      },
+      {
+        "id": "tames-aboard",
+        "claim": "Bring your tames aboard",
+        "visible": true
+      },
+      {
+        "id": "deck-keeping",
+        "claim": "they keep to the deck",
+        "visible": true
+      },
+      {
+        "id": "update-together",
+        "claim": "is an update everyone takes together",
+        "visible": false,
+        "why": "a rule about which versions may join; its only picture would be the game's own version-mismatch screen"
+      }
+    ],
+    "windows": [
+      {
+        "id": "shipyard-window",
+        "claim": "opens her shipyard"
+      },
+      {
+        "id": "knarr-shop-window",
+        "claim": "A floating shop"
+      },
+      {
+        "id": "helm-readout",
+        "claim": "The Njord HUD"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "file": "screenshots/01-knarr-under-sail.jpg",
+      "sha256": "b4f00e8ffe34c3956401dd7df7dd362644a5989f63fa57ff6afbe8b05aa40ee6",
+      "kind": "hero",
+      "covers": "hero",
+      "shows": "the Knarr under a striped sail on open water off a wooded shore, seen from astern and above",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "claim": "the Knarr"
+    },
+    {
+      "file": "screenshots/02-capsize-righted.jpg",
+      "sha256": "8a74d0c82b1b27dfb0737c8f3fb82df220edaf5b717d5f5b0851d88362b7f9e6",
+      "kind": "new-in",
+      "covers": "capsize",
+      "shows": "a Karve upright again after a forced capsize, blue rune burst at her mast, her sailor in the water beside her",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      }
+    },
+    {
+      "file": "screenshots/03-tames-on-deck.jpg",
+      "sha256": "ea850d004d4d435ec2c903e6367a825de2124bb21ef6275afee4c0e9f788e431",
+      "kind": "new-in",
+      "covers": "tames-aboard",
+      "shows": "a tamed wolf and boar set on a Karve's open deck amidships by the board key, the player at the stern",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      }
+    },
+    {
+      "file": "screenshots/04-tame-stay-sailing.jpg",
+      "sha256": "510f3ecff4928f22554c6cc811003f4c2c2be365faa26ab276419acc178e5e9d",
+      "kind": "new-in",
+      "covers": "deck-keeping",
+      "shows": "a wolf on Stay still on the Karve's deck while she sails, a bow wave at her stem",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      }
+    },
+    {
+      "file": "screenshots/05-shipyard-window.jpg",
+      "sha256": "ab2107d26799b4a626c3cc836bc82babf1bad16b0e2a9e5e615b525b0c85c1e5",
+      "kind": "window",
+      "covers": "shipyard-window",
+      "shows": "the Harbourmaster window, Hulls tab: Karve, Raft, Knarr and Longship with their material costs (cropped to the window)",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      }
+    },
+    {
+      "file": "screenshots/06-knarr-shop-window.jpg",
+      "sha256": "d36b68c6285d9baf2014a8d7d60f0e6c37b79dc6230b07a1c1c944f67973dc6b",
+      "kind": "window",
+      "covers": "knarr-shop-window",
+      "shows": "the Knarr's own shop window: shop open, bronze in her hold with a coin price, save the prices (cropped to the window)",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      }
+    },
+    {
+      "file": "screenshots/07-helm-readout.jpg",
+      "sha256": "45fbd9ff044cc9e64d7545831a94f6ad949f38c622f4700ff000f0847908e777",
+      "kind": "window",
+      "covers": "helm-readout",
+      "shows": "the Njord HUD readout beside a Knarr at sea: waterline, hull integrity, steering, speed and wind",
+      "mod_version": "2.2.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-08",
+      "resolution": "1280x720",
+      "method": "autotest",
+      "rig": "tools/njord-autotest/run-autotest.ps1",
+      "dll_sha256": "7b49e9c7624321b347090dca73fe45608442adaaa77a3cb360773bdfa10f0a87",
+      "frame": {
+        "overlay": "subject",
+        "names": "none",
+        "paths": "none"
+      }
+    }
+  ]
+}

@@ -23,6 +23,7 @@ RUNE_SEALS = {
     "ᛏ": "refits: a hull raised",
     "ᚲ": "names, the HUD and the runic wake",
     "ᚨ": "the ship's log: a message",
+    "ᛉ": "at sea: protection for your boat and your tames",
     "ᚠ": "the Knarr's trade, and the toolbox: wealth earned",
     "ᛃ": "the ledger",
     "ᛗ": "other mods",
@@ -46,8 +47,11 @@ SECTION_WHAT = {
     "13 - Hull Upgrades": "refits: the highest star, what each star gives, and its price multiple",
     "14 - Knarr": "the Knarr, her hold and how cargo slows her, her shop, and trade runs",
     "15 - Boat Repair": "auto boat repair: on or off, how often, and how far around each player",
+    "16 - Capsize": "a capsized boat righted by the server: on or off, how long she panics first, and whether being upside down still hurts her",
+    "17 - Tames": "taking tames aboard and setting them ashore: on or off, how far away a marked tame may be, and keeping tames on the deck",
     "HUD": "the HUD and where it sits; F7 and dragging set these for you",
     "Windows": "where the Harbourmaster's shop and a Knarr's shop open (-1 = centred); dragging a window sets these for you",
+    "Keys": "the key that marks a tame to come aboard or go ashore with you",
 }
 
 
@@ -97,6 +101,11 @@ def _value(v):
         f32 = lambda x: struct.unpack("f", struct.pack("f", float(x)))[0]
         r, g, b = (int(f32(x) * 255 + 0.5) for x in m.groups())
         return f"#{r:02X}{g:02X}{b:02X}"
+    # A key is shown as the key: new KeyboardShortcut(KeyCode.U) -> U; with modifiers, LeftShift + U (2.2.0)
+    m = re.fullmatch(r"new KeyboardShortcut\(\s*KeyCode\.(\w+)((?:\s*,\s*KeyCode\.\w+)*)\s*\)", v)
+    if m:
+        mods = re.findall(r"KeyCode\.(\w+)", m.group(2))
+        return " + ".join(mods + [m.group(1)])
     v = re.sub(r"(?<=\d)f$", "", v)
     if re.fullmatch(r"-?\d+\.0+", v):
         v = v.split(".")[0]
@@ -234,6 +243,11 @@ def refit_example(forge):
     if not m:
         raise SystemExit("readme_gen: Upgrade_Tier2 has no speed: key")
     return f"{cap:.1f} → {cap * float(m.group(1)):.1f} m/s"
+
+
+def tame_key(forge):
+    """The local key that marks a tame (Plugin.cs, Keys / Tame Board Key), as a player reads it: U."""
+    return _setting("Tame Board Key")
 
 
 def refit_costs(forge):
